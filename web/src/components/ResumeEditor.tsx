@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, Plus, Sparkles } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { AISuggestion } from "#/server/ai-generate";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -60,6 +60,21 @@ export function ResumeEditor({
 	const [currentStep, setCurrentStep] = useState(0);
 	const [showAIPanel, setShowAIPanel] = useState(false);
 	const [aiItemContext, setAiItemContext] = useState<string | null>(null);
+
+	const stepperRef = useRef<HTMLDivElement>(null);
+
+	useEffect(() => {
+		const container = stepperRef.current;
+		if (!container) return;
+		const active = container.children[currentStep] as HTMLElement | undefined;
+		if (active) {
+			active.scrollIntoView({
+				behavior: "smooth",
+				block: "nearest",
+				inline: "center",
+			});
+		}
+	}, [currentStep]);
 
 	const steps: StepEntry[] = [
 		{ kind: "basics" },
@@ -218,7 +233,7 @@ Improve the bullet points using the XYZ formula: "Accomplished [X] as measured b
 		<div className="flex flex-col h-full overflow-hidden">
 			{/* Stepper */}
 			<ScrollArea className="shrink-0 h-auto max-h-24">
-				<div className="flex items-center gap-1 px-1 py-2">
+				<div ref={stepperRef} className="flex items-center gap-1 px-1 py-2">
 					{steps.map((s, i) => {
 						const active = i === currentStep;
 						const label =

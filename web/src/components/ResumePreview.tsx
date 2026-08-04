@@ -142,28 +142,30 @@ export function ResumePreview({
 	const basicsChanged = changes ? hasBasicsChanged(changes) : false;
 
 	return (
-		<div className="font-sans text-black w-[210mm] min-h-[297mm] px-[7mm] pt-[12mm] pb-[13mm] mx-auto bg-white shadow-lg">
-			<header
-				className={`text-center ${basicsChanged ? "bg-amber-50 -mx-[7mm] px-[7mm] py-1 rounded" : ""}`}
-			>
-				<h1 className="text-[19pt] font-bold uppercase tracking-[0.5pt]">
-					{data.basics.name || "Your Name"}
-				</h1>
-				<div className="text-[10.5pt] mt-[4pt]">
-					<ContactLine basics={data.basics} />
-				</div>
-				<div className="text-[10.5pt]">{data.basics.location}</div>
-			</header>
+		<div className="w-full overflow-x-auto max-lg:py-2">
+			<div className="font-sans text-black w-[210mm] min-h-[297mm] px-[7mm] pt-[12mm] pb-[13mm] mx-auto bg-white shadow-lg">
+				<header
+					className={`text-center ${basicsChanged ? "bg-amber-50 -mx-[7mm] px-[7mm] py-1 rounded" : ""}`}
+				>
+					<h1 className="text-[19pt] font-bold uppercase tracking-[0.5pt]">
+						{data.basics.name || "Your Name"}
+					</h1>
+					<div className="text-[10.5pt] mt-[4pt]">
+						<ContactLine basics={data.basics} />
+					</div>
+					<div className="text-[10.5pt]">{data.basics.location}</div>
+				</header>
 
-			<hr className="border-black mt-2 mb-2" />
+				<hr className="border-black mt-2 mb-2" />
 
-			<p className="text-[10.5pt] text-justify leading-[1.22]">
-				{data.basics.summary}
-			</p>
+				<p className="text-[10.5pt] text-justify leading-[1.22]">
+					{data.basics.summary}
+				</p>
 
-			{data.sections.map((section) => (
-				<SectionView key={section.id} section={section} changes={changes} />
-			))}
+				{data.sections.map((section) => (
+					<SectionView key={section.id} section={section} changes={changes} />
+				))}
+			</div>
 		</div>
 	);
 }

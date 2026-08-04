@@ -53,7 +53,7 @@ export function BasicsEditor({
 					/>
 				</Field>
 
-				<div className="grid grid-cols-2 gap-3">
+				<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 					<Field>
 						<FieldLabel>Phone</FieldLabel>
 						<Input
@@ -94,7 +94,10 @@ export function BasicsEditor({
 					<FieldLabel>Links</FieldLabel>
 					<div className="flex flex-col gap-2 w-full">
 						{basics.links.map((link, i) => (
-							<div key={i} className="flex gap-2 items-center">
+							<div
+								key={i}
+								className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center"
+							>
 								<Input
 									value={link.label}
 									onChange={(e) => updateLink(i, { label: e.target.value })}

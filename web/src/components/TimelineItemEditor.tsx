@@ -76,7 +76,7 @@ export function TimelineItemEditor({
 				</Button>
 			</div>
 
-			<div className="grid grid-cols-2 gap-2">
+			<div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
 				<Field>
 					<FieldLabel>Organization</FieldLabel>
 					<Input
@@ -93,7 +93,7 @@ export function TimelineItemEditor({
 				</Field>
 			</div>
 
-			<div className="grid grid-cols-2 gap-2">
+			<div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
 				<Field>
 					<FieldLabel>Start date</FieldLabel>
 					<Input
