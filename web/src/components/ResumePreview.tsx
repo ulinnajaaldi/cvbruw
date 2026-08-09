@@ -1,3 +1,4 @@
+import { EyeOff } from "lucide-react";
 import type { ReactNode } from "react";
 import type { ChangeSet } from "../lib/changes";
 import {
@@ -162,11 +163,22 @@ export function ResumePreview({
 					{data.basics.summary}
 				</p>
 
-				{data.sections
-					.filter((section) => section.enabled !== false)
-					.map((section) => (
+				{data.sections.map((section) =>
+					section.enabled === false ? (
+						<div
+							key={section.id}
+							className="mt-[8pt] rounded border-2 border-dashed border-gray-300 bg-gray-50/60 px-2 py-2"
+						>
+							<div className="flex items-center justify-center gap-1.5 text-gray-400 text-[9pt]">
+								<EyeOff className="size-3" />
+								<span>{section.title}</span>
+								<span className="font-semibold">— hidden, not in resume</span>
+							</div>
+						</div>
+					) : (
 						<SectionView key={section.id} section={section} changes={changes} />
-					))}
+					),
+				)}
 			</div>
 		</div>
 	);
