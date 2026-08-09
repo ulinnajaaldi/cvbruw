@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { moveItem, removeAt, updateAt } from "../lib/array-utils";
 import type { ResumeSection } from "../lib/types";
 import { emptyFreeformItem, emptyTimelineItem } from "../lib/types";
@@ -38,6 +39,18 @@ export function SectionEditor({
 					value={section.title}
 					onChange={(e) => onChange({ ...section, title: e.target.value })}
 				/>
+				<div className="flex items-center gap-1.5 shrink-0">
+					<Switch
+						checked={section.enabled}
+						onCheckedChange={(checked) =>
+							onChange({ ...section, enabled: checked })
+						}
+						aria-label={`${section.enabled ? "Hide" : "Show"} ${section.title} section`}
+					/>
+					<span className="text-xs text-muted-foreground">
+						{section.enabled ? "Visible" : "Hidden"}
+					</span>
+				</div>
 				<div className="flex gap-1 shrink-0">
 					<Button
 						variant="ghost"

@@ -78,11 +78,13 @@ export function ResumeEditor({
 
 	const steps: StepEntry[] = [
 		{ kind: "basics" },
-		...data.sections.map((s) => ({
-			kind: "section" as const,
-			id: s.id,
-			title: s.title,
-		})),
+		...data.sections
+			.filter((s) => s.enabled !== false)
+			.map((s) => ({
+				kind: "section" as const,
+				id: s.id,
+				title: s.title,
+			})),
 		{ kind: "add" },
 	];
 
@@ -102,8 +104,20 @@ export function ResumeEditor({
 		const title = newSectionTitle.trim() || "New Section";
 		const section: ResumeSection =
 			newSectionType === "timeline"
-				? { id: slugify(title), title, type: "timeline", items: [] }
-				: { id: slugify(title), title, type: "freeform", items: [] };
+				? {
+						id: slugify(title),
+						title,
+						type: "timeline",
+						enabled: true,
+						items: [],
+					}
+				: {
+						id: slugify(title),
+						title,
+						type: "freeform",
+						enabled: true,
+						items: [],
+					};
 		onChange({ ...data, sections: [...data.sections, section] });
 		setNewSectionTitle("");
 		setCurrentStep(data.sections.length + 1);

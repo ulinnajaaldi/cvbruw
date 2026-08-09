@@ -19,6 +19,7 @@
 			"id": "work",
 			"title": "Work Experience",
 			"type": "timeline",
+			"enabled": true,
 			"items": [
 				{
 					"organization": "FinTech Global",
@@ -62,6 +63,7 @@
 			"id": "education",
 			"title": "Education & Training",
 			"type": "timeline",
+			"enabled": true,
 			"items": [
 				{
 					"organization": "University of Technology",
@@ -91,6 +93,7 @@
 			"id": "leadership",
 			"title": "Leadership & Organizational Experience",
 			"type": "timeline",
+			"enabled": true,
 			"items": [
 				{
 					"organization": "San Francisco Flutter Meetup",
@@ -109,6 +112,7 @@
 			"id": "other",
 			"title": "Other",
 			"type": "freeform",
+			"enabled": true,
 			"items": [
 				{
 					"label": "Technical Skills",

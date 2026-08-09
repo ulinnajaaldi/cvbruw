@@ -39,6 +39,8 @@ export interface TimelineSection {
 	id: string;
 	title: string;
 	type: "timeline";
+	/** When false, the section is hidden from the preview and the PDF but its data is retained. */
+	enabled: boolean;
 	items: TimelineItem[];
 }
 
@@ -46,6 +48,8 @@ export interface FreeformSection {
 	id: string;
 	title: string;
 	type: "freeform";
+	/** When false, the section is hidden from the preview and the PDF but its data is retained. */
+	enabled: boolean;
 	items: FreeformItem[];
 }
 
@@ -85,14 +89,27 @@ export function emptyResumeData(): ResumeData {
 			summary: "",
 		},
 		sections: [
-			{ id: "work", title: "Work Experience", type: "timeline", items: [] },
+			{
+				id: "work",
+				title: "Work Experience",
+				type: "timeline",
+				enabled: true,
+				items: [],
+			},
 			{
 				id: "education",
 				title: "Education & Training",
 				type: "timeline",
+				enabled: true,
 				items: [],
 			},
-			{ id: "other", title: "Other", type: "freeform", items: [] },
+			{
+				id: "other",
+				title: "Other",
+				type: "freeform",
+				enabled: true,
+				items: [],
+			},
 		],
 	};
 }

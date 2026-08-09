@@ -49,6 +49,7 @@ const resumeSchema = {
 							id: { type: "string" },
 							title: { type: "string" },
 							type: { const: "timeline" },
+							enabled: { type: "boolean" },
 							items: {
 								type: "array",
 								items: {
@@ -83,6 +84,7 @@ const resumeSchema = {
 							id: { type: "string" },
 							title: { type: "string" },
 							type: { const: "freeform" },
+							enabled: { type: "boolean" },
 							items: {
 								type: "array",
 								items: {
@@ -376,6 +378,12 @@ export const extractResumeData = createServerFn({ method: "POST" })
 				error: "LLM returned incomplete data. Try again.",
 			};
 		}
+
+		const sections = (result.sections ?? []).map((s) => ({
+			...s,
+			enabled: s.enabled !== false,
+		}));
+		result = { ...result, sections };
 
 		return { success: true as const, data: result };
 	});
