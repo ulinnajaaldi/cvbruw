@@ -20,6 +20,7 @@ type ResumeData = {
 		id: string;
 		title: string;
 		type: "timeline" | "freeform";
+		enabled: boolean;
 		items: any[];
 	}[];
 };
@@ -194,9 +195,11 @@ export function ResumeDocument({ data }: { data: ResumeData }) {
 				<Text style={s.location}>{data.basics.location}</Text>
 				<View style={s.divider} />
 				<Text style={s.summary}>{data.basics.summary}</Text>
-				{data.sections.map((section) => (
-					<ResumeSection key={section.id} section={section} />
-				))}
+				{data.sections
+					.filter((section) => section.enabled)
+					.map((section) => (
+						<ResumeSection key={section.id} section={section} />
+					))}
 			</Page>
 		</Document>
 	);
