@@ -95,6 +95,7 @@ export function computeChanges(
 			continue;
 		}
 		if (base.title !== sec.title) paths.add(`${sectionPrefix}title`);
+		if (base.enabled !== sec.enabled) paths.add(`${sectionPrefix}enabled`);
 		if (base.type !== sec.type) {
 			paths.add(`${sectionPrefix}type`);
 			continue;
