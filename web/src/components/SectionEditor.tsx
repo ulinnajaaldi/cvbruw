@@ -4,7 +4,11 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { moveItem, removeAt, updateAt } from "../lib/array-utils";
 import type { ResumeSection } from "../lib/types";
-import { emptyFreeformItem, emptyTimelineItem } from "../lib/types";
+import {
+	emptyFreeformItem,
+	emptyTimelineItem,
+	isSectionEnabled,
+} from "../lib/types";
 import { FreeformItemEditor } from "./FreeformItemEditor";
 import { TimelineItemEditor } from "./TimelineItemEditor";
 
@@ -41,14 +45,14 @@ export function SectionEditor({
 				/>
 				<div className="flex items-center gap-1.5 shrink-0">
 					<Switch
-						checked={section.enabled}
+						checked={isSectionEnabled(section)}
 						onCheckedChange={(checked) =>
 							onChange({ ...section, enabled: checked })
 						}
-						aria-label={`${section.enabled ? "Hide" : "Show"} ${section.title} section`}
+						aria-label={`${isSectionEnabled(section) ? "Hide" : "Show"} ${section.title} section`}
 					/>
 					<span className="text-xs text-muted-foreground">
-						{section.enabled ? "Visible" : "Hidden"}
+						{isSectionEnabled(section) ? "Visible" : "Hidden"}
 					</span>
 				</div>
 				<div className="flex gap-1 shrink-0">

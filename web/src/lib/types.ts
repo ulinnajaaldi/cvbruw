@@ -60,6 +60,17 @@ export interface ResumeData {
 	sections: ResumeSection[];
 }
 
+/**
+ * A section is hidden only when it is explicitly disabled (`enabled === false`).
+ * Resumes saved before the `enabled` field existed (or AI-extracted data that
+ * omits it) default to visible, so `undefined` is treated as visible.
+ * This is the single source of truth for section visibility across the
+ * editor, the preview, and the PDF template.
+ */
+export function isSectionEnabled(section: ResumeSection): boolean {
+	return section.enabled !== false;
+}
+
 /** Creates a blank timeline item for "add new entry" actions. */
 export function emptyTimelineItem(): TimelineItem {
 	return {

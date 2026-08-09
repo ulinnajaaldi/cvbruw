@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import sampleData from "#/lib/sample-resume-data.json";
 import type { ResumeData } from "#/lib/types";
+import { isSectionEnabled } from "#/lib/types";
 
 const resumeSchema = {
 	type: "object",
@@ -381,7 +382,7 @@ export const extractResumeData = createServerFn({ method: "POST" })
 
 		const sections = (result.sections ?? []).map((s) => ({
 			...s,
-			enabled: s.enabled !== false,
+			enabled: isSectionEnabled(s),
 		}));
 		result = { ...result, sections };
 
