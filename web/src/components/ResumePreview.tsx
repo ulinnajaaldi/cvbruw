@@ -163,7 +163,7 @@ export function ResumePreview({
 				</p>
 
 				{data.sections
-					.filter((section) => section.enabled)
+					.filter((section) => section.enabled !== false)
 					.map((section) => (
 						<SectionView key={section.id} section={section} changes={changes} />
 					))}

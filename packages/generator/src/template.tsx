@@ -196,7 +196,7 @@ export function ResumeDocument({ data }: { data: ResumeData }) {
 				<View style={s.divider} />
 				<Text style={s.summary}>{data.basics.summary}</Text>
 				{data.sections
-					.filter((section) => section.enabled)
+					.filter((section) => section.enabled !== false)
 					.map((section) => (
 						<ResumeSection key={section.id} section={section} />
 					))}
