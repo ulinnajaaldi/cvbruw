@@ -13,6 +13,7 @@ import type {
 	ResumeSection,
 	TimelineItem,
 } from "../lib/types";
+import { isSectionEnabled } from "../lib/types";
 
 /**
  * Mirrors ../../../src/template.js exactly (same Tailwind classes, same
@@ -164,7 +165,7 @@ export function ResumePreview({
 				</p>
 
 				{data.sections.map((section) =>
-					section.enabled === false ? (
+					!isSectionEnabled(section) ? (
 						<div
 							key={section.id}
 							className="mt-[8pt] rounded border-2 border-dashed border-gray-300 bg-gray-50/60 px-2 py-2"
