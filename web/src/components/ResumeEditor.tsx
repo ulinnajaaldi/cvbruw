@@ -78,13 +78,11 @@ export function ResumeEditor({
 
 	const steps: StepEntry[] = [
 		{ kind: "basics" },
-		...data.sections
-			.filter((s) => s.enabled !== false)
-			.map((s) => ({
-				kind: "section" as const,
-				id: s.id,
-				title: s.title,
-			})),
+		...data.sections.map((s) => ({
+			kind: "section" as const,
+			id: s.id,
+			title: s.title,
+		})),
 		{ kind: "add" },
 	];
 
