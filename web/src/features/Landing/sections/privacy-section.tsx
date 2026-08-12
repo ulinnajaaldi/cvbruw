@@ -16,38 +16,72 @@ const PrivacySection: React.FC = () => {
 				</div>
 
 				<div className="grid gap-8 md:grid-cols-2">
-					<div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/50 p-8">
-						<div className="flex items-center gap-3">
+					<div className="flex items-center justify-center rounded-xl border border-dashed border-border bg-muted/50 p-4 sm:p-5">
+						<div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-1.5">
 							{PRIVACY_NODES.map((node, i) => (
-								<div key={node.label} className="flex items-center gap-3">
+								<div
+									key={node.label}
+									className="flex flex-col items-center gap-2 sm:flex-row sm:gap-1.5"
+								>
 									<div className="flex flex-col items-center gap-1">
-										<div className="flex size-12 items-center justify-center rounded-lg border border-border bg-card text-sm font-semibold">
+										<div className="flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-border bg-card px-2 text-xs font-semibold sm:min-h-10 sm:min-w-10">
 											{node.label}
 										</div>
-										<span className="text-xs text-muted-foreground">
+										<span className="max-w-16 text-center text-[10px] leading-tight text-muted-foreground sm:max-w-none">
 											{node.sub}
 										</span>
 									</div>
+
 									{i < PRIVACY_NODES.length - 1 && (
-										<svg
-											width="32"
-											height="16"
-											viewBox="0 0 32 16"
-											fill="none"
-											aria-hidden="true"
-											className="text-muted-foreground shrink-0"
-										>
-											<line
-												x1="0"
-												y1="8"
-												x2="22"
-												y2="8"
-												stroke="currentColor"
-												strokeWidth="1.5"
-												strokeDasharray="4 3"
-											/>
-											<polygon points="22,4 30,8 22,12" fill="currentColor" />
-										</svg>
+										<>
+											{/* Panah bawah — mobile */}
+											<svg
+												width="10"
+												height="18"
+												viewBox="0 0 10 18"
+												fill="none"
+												aria-hidden="true"
+												className="block shrink-0 text-muted-foreground sm:hidden"
+											>
+												<line
+													x1="5"
+													y1="0"
+													x2="5"
+													y2="11"
+													stroke="currentColor"
+													strokeWidth="1.5"
+													strokeDasharray="3 2.5"
+												/>
+												<polygon
+													points="1.5,11 5,17 8.5,11"
+													fill="currentColor"
+												/>
+											</svg>
+
+											{/* Panah kanan — desktop */}
+											<svg
+												width="20"
+												height="10"
+												viewBox="0 0 20 10"
+												fill="none"
+												aria-hidden="true"
+												className="hidden shrink-0 text-muted-foreground sm:block"
+											>
+												<line
+													x1="0"
+													y1="5"
+													x2="13"
+													y2="5"
+													stroke="currentColor"
+													strokeWidth="1.5"
+													strokeDasharray="3 2.5"
+												/>
+												<polygon
+													points="13,1.5 19,5 13,8.5"
+													fill="currentColor"
+												/>
+											</svg>
+										</>
 									)}
 								</div>
 							))}

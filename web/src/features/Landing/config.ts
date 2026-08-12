@@ -34,23 +34,24 @@ export const PROVIDERS: ProviderPreset[] = [
 export const STEPS = [
 	{
 		icon: FileText,
-		label: "Upload",
-		title: "Drop your resume",
+		label: "Import",
+		title: "Upload your existing resume",
 		description:
-			"We parse and extract every section automatically from your PDF.",
+			"PDF is parsed in-browser. Your file never leaves your device.",
 	},
 	{
 		icon: Settings,
-		label: "Refine",
-		title: "AI rewrites it",
+		label: "Optimize",
+		title: "ATS-grade rewrites",
 		description:
-			"Matched to the job description and optimized for ATS scoring.",
+			"Google XYZ bullets, quantified impact, standard headers — the format parsers demand.",
 	},
 	{
 		icon: Download,
 		label: "Export",
 		title: "Download the PDF",
-		description: "ATS-tested and human-readable, ready to submit.",
+		description:
+			"Single-column, clean text, zero formatting traps. Ready to submit.",
 	},
 ];
 

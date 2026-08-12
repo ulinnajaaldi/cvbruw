@@ -14,52 +14,52 @@ const HowItWorksSection: React.FC = () => {
 					</p>
 				</div>
 
-				<div className="flex flex-col items-start md:flex-row md:items-start">
+				<div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[1fr_auto_1fr_auto_1fr]">
 					{STEPS.map((step, i) => (
 						<div key={step.label} className="contents">
-							<div className="w-full md:w-auto md:flex-1">
+							<div className="flex flex-col items-center gap-3 text-center">
 								<div
-									className={`opacity-0 animate-fade-up animate-delay-${(i + 1) * 100} mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-600`}
+									className={`opacity-0 animate-fade-up animate-delay-${(i + 1) * 100} flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-600`}
 								>
 									<step.icon className="size-4" />
 									{step.label}
 								</div>
 								<h3
-									className={`opacity-0 animate-fade-up animate-delay-${(i + 1) * 100} mb-2 text-lg font-semibold`}
+									className={`opacity-0 animate-fade-up animate-delay-${(i + 1) * 100} text-lg font-semibold`}
 								>
 									{step.title}
 								</h3>
 								<p
-									className={`opacity-0 animate-fade-up animate-delay-${(i + 1) * 100} text-sm text-muted-foreground`}
+									className={`opacity-0 animate-fade-up animate-delay-${(i + 1) * 100} max-w-60 text-sm leading-relaxed text-muted-foreground`}
 								>
 									{step.description}
 								</p>
-								{i < STEPS.length - 1 && (
-									<div className="my-4 border-b border-dashed border-border md:hidden" />
-								)}
 							</div>
 							{i < STEPS.length - 1 && (
-								<div className="hidden items-center justify-center py-4 md:flex">
-									<svg
-										width="48"
-										height="24"
-										viewBox="0 0 48 24"
-										fill="none"
-										aria-hidden="true"
-										className="text-muted-foreground"
-									>
-										<line
-											x1="0"
-											y1="12"
-											x2="36"
-											y2="12"
-											stroke="currentColor"
-											strokeWidth="1.5"
-											strokeDasharray="4 3"
-										/>
-										<circle cx="42" cy="12" r="4" fill="currentColor" />
-									</svg>
-								</div>
+								<>
+									<div className="my-4 border-b border-dashed border-border md:hidden" />
+									<div className="hidden items-center self-center md:flex">
+										<svg
+											width="40"
+											height="12"
+											viewBox="0 0 40 12"
+											fill="none"
+											aria-hidden="true"
+											className="text-muted-foreground"
+										>
+											<line
+												x1="0"
+												y1="6"
+												x2="30"
+												y2="6"
+												stroke="currentColor"
+												strokeWidth="1.5"
+												strokeDasharray="4 3"
+											/>
+											<polygon points="30,2 38,6 30,10" fill="currentColor" />
+										</svg>
+									</div>
+								</>
 							)}
 						</div>
 					))}
