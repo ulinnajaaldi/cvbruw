@@ -1,7 +1,6 @@
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ResumeEditor } from "#/components/ResumeEditor";
-import { ResumePreview } from "#/components/ResumePreview";
+import { Alert, AlertTitle } from "#/components/ui/alert";
 import type { ChangeSet } from "#/lib/changes";
 import { computeChanges } from "#/lib/changes";
 import type { SavedResume } from "#/lib/db";
@@ -16,12 +15,8 @@ import sampleData from "#/lib/sample-resume-data.json";
 import type { ResumeData } from "#/lib/types";
 import { Route as EditorRoute } from "#/routes/editor";
 import { generatePdf } from "#/server/generate-pdf";
-import { Alert, AlertTitle } from "#/components/ui/alert";
-import { Button } from "#/components/ui/button";
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from "#/components/ui/menu";
-import { ScrollArea } from "#/components/ui/scroll-area";
-
-type SaveStatus = "idle" | "saving" | "saved";
+import { EditorPane, Header } from "./sections";
+import type { SaveStatus } from "./types";
 
 const HomeFeature = () => {
 	const { resumeId } = useSearch({ from: EditorRoute.fullPath });
@@ -140,69 +135,16 @@ const HomeFeature = () => {
 
 	return (
 		<div className="h-auto lg:h-dvh flex flex-col">
-			<header className="shrink-0 border-b px-4 py-3 flex items-center justify-between gap-2 flex-wrap">
-				<div className="flex items-center gap-3">
-					<Link
-						to="/"
-						className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-					>
-						← Upload
-					</Link>
-					<div>
-						<h1 className="text-sm font-semibold">CVBRUW: The ATS Maker</h1>
-						<p className="text-xs text-muted-foreground">
-							{saveStatus === "saving" && "Saving…"}
-							{saveStatus === "saved" && "Saved"}
-							{saveStatus === "idle" && "Not saved yet"}
-						</p>
-					</div>
-				</div>
-				<div className="flex items-center gap-1.5 flex-wrap justify-end">
-					<Menu>
-						<MenuTrigger render={<Button variant="ghost" size="sm" />}>
-							Switch
-						</MenuTrigger>
-						<MenuPopup align="start">
-							{resumes.length === 0 && (
-								<MenuItem disabled>No saved resumes</MenuItem>
-							)}
-							{resumes.map((r) => (
-								<MenuItem
-									key={r.id}
-									onClick={() => {
-										navigate({
-											to: "/editor",
-											search: { resumeId: r.id },
-										});
-									}}
-									className="min-w-28"
-								>
-									<div className="flex flex-col min-w-0">
-										<span className="truncate">{r.name}</span>
-										<span className="text-xs text-muted-foreground">
-											{new Date(r.updatedAt).toLocaleDateString()}
-										</span>
-									</div>
-								</MenuItem>
-							))}
-						</MenuPopup>
-					</Menu>
-					<Button variant="ghost" size="sm" onClick={handleNewResume}>
-						New
-					</Button>
-					<Button variant="ghost" size="sm" onClick={handleReset}>
-						Reset
-					</Button>
-					{changes.hasChanges && (
-						<Button variant="ghost" size="sm" onClick={handleMarkReviewed}>
-							Mark reviewed
-						</Button>
-					)}
-					<Button onClick={handleDownload} disabled={downloading}>
-						{downloading ? "Generating…" : "Download PDF"}
-					</Button>
-				</div>
-			</header>
+			<Header
+				saveStatus={saveStatus}
+				resumes={resumes}
+				changes={changes}
+				onNewResume={handleNewResume}
+				onReset={handleReset}
+				onMarkReviewed={handleMarkReviewed}
+				onDownload={handleDownload}
+				downloading={downloading}
+			/>
 
 			{downloadError && (
 				<div className="mx-4 mt-3 shrink-0">
@@ -212,14 +154,7 @@ const HomeFeature = () => {
 				</div>
 			)}
 
-			<main className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 gap-4 p-4 h-full">
-				<div className="h-full min-h-0">
-					<ResumeEditor data={data} onChange={setData} />
-				</div>
-				<ScrollArea className="h-full">
-					<ResumePreview data={data} changes={changes} />
-				</ScrollArea>
-			</main>
+			<EditorPane data={data} onChange={setData} changes={changes} />
 		</div>
 	);
 };
