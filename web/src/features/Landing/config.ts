@@ -25,7 +25,7 @@ export const PROVIDERS: ProviderPreset[] = [
 	},
 	{
 		id: "custom",
-		label: "Custom (OpenAI-compatible)",
+		label: "Custom",
 		baseUrl: "",
 		model: "",
 	},
