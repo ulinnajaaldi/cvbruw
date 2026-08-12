@@ -16,6 +16,7 @@ import {
 } from "./sections";
 import type { Phase } from "./types";
 import { loadSettings, phaseLabels } from "./utils";
+import { emptyResumeData } from "#/lib/types";
 
 export default function LandingFeature() {
 	const router = useRouter();
@@ -105,6 +106,12 @@ export default function LandingFeature() {
 		}
 	}, []);
 
+	const handleCreateNew = useCallback(async () => {
+		const empty = emptyResumeData();
+		const saved = await saveResume(empty);
+		router.navigate({ to: "/editor", search: { resumeId: saved.id } });
+	}, [router]);
+
 	return (
 		<>
 			<style>{`
@@ -129,12 +136,12 @@ export default function LandingFeature() {
 }
 			`}</style>
 			<div className="min-h-screen bg-background">
-				<Navigation hasResumes={hasResumes} onUploadClick={handleUploadClick} />
-				<HeroSection onUploadClick={handleUploadClick} />
+				<Navigation hasResumes={hasResumes} onUploadClick={handleUploadClick} onCreateNew={handleCreateNew} />
+				<HeroSection onUploadClick={handleUploadClick} onCreateNew={handleCreateNew} />
 				<HowItWorksSection />
 				<SkillsShowcaseSection />
 				<PrivacySection />
-				<CTASection onUploadClick={handleUploadClick} />
+				<CTASection onUploadClick={handleUploadClick} onCreateNew={handleCreateNew} />
 				<Footer />
 
 				<input

@@ -6,9 +6,11 @@ import { Button } from "#/components/ui/button";
 const Navigation = ({
 	hasResumes,
 	onUploadClick,
+	onCreateNew,
 }: {
 	hasResumes: boolean;
 	onUploadClick: () => void;
+	onCreateNew: () => void;
 }) => {
 	const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -33,12 +35,17 @@ const Navigation = ({
 						Privacy
 					</a>
 					{hasResumes && (
-						<Link
-							to="/editor"
-							className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-						>
-							Open resume
-						</Link>
+						<>
+							<Link
+								to="/editor"
+								className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+							>
+								Open resume
+							</Link>
+							<Button variant="ghost" size="sm" onClick={onCreateNew}>
+								New resume
+							</Button>
+						</>
 					)}
 					<Button size="sm" onClick={onUploadClick}>
 						Upload Resume
@@ -82,13 +89,25 @@ const Navigation = ({
 							Privacy
 						</button>
 						{hasResumes && (
-							<Link
-								to="/editor"
-								className="rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-								onClick={() => setMobileOpen(false)}
-							>
-								Open resume
-							</Link>
+							<>
+								<Link
+									to="/editor"
+									className="rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+									onClick={() => setMobileOpen(false)}
+								>
+									Open resume
+								</Link>
+								<Button
+									variant="ghost"
+									className="w-full"
+									onClick={() => {
+										setMobileOpen(false);
+										onCreateNew();
+									}}
+								>
+									New resume
+								</Button>
+							</>
 						)}
 						<Button
 							className="w-full"

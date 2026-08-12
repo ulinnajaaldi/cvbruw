@@ -34,17 +34,17 @@ export const PROVIDERS: ProviderPreset[] = [
 export const STEPS = [
 	{
 		icon: FileText,
-		label: "Import",
-		title: "Upload your existing resume",
+		label: "Create",
+		title: "Build your resume",
 		description:
-			"PDF is parsed in-browser. Your file never leaves your device.",
+			"Start from a blank template or import an existing PDF. Full editor with live preview.",
 	},
 	{
 		icon: Settings,
 		label: "Optimize",
-		title: "ATS-grade rewrites",
+		title: "AI-powered ATS tuning",
 		description:
-			"Google XYZ bullets, quantified impact, standard headers — the format parsers demand.",
+			"Optional: apply Google XYZ bullets, quantified impact, and standard headers the parsers demand.",
 	},
 	{
 		icon: Download,
