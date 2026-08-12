@@ -11,7 +11,7 @@ interface HeaderProps {
 	resumes: SavedResume[];
 	changes: ChangeSet;
 	onNewResume: () => void;
-	onReset: () => void;
+	onDeleteClick: () => void;
 	onMarkReviewed: () => void;
 	onDownload: () => void;
 	downloading: boolean;
@@ -22,7 +22,7 @@ export function Header({
 	resumes,
 	changes,
 	onNewResume,
-	onReset,
+	onDeleteClick,
 	onMarkReviewed,
 	onDownload,
 	downloading,
@@ -105,7 +105,7 @@ export function Header({
 								Mark reviewed
 							</MenuItem>
 						)}
-						<MenuItem onClick={onReset} className="text-destructive">
+						<MenuItem onClick={onDeleteClick} className="text-destructive">
 							<Trash2 className="size-4 mr-2" />
 							Delete
 						</MenuItem>

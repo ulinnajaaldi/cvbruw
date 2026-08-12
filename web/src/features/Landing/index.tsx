@@ -1,6 +1,7 @@
 import { useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Spinner } from "#/components/ui/spinner";
+import { toastManager } from "#/components/ui/toast";
 import { listResumes, saveResume } from "#/lib/db";
 import { extractTextFromPdf } from "#/lib/extract-pdf-text";
 import sampleData from "#/lib/sample-resume-data.json";
@@ -84,6 +85,11 @@ export default function LandingFeature() {
 			setPhase("saving");
 			const saved = await saveResume(result.data);
 			setPhase("done");
+			toastManager.add({
+				type: "success",
+				title: "Resume imported",
+				description: "Your resume has been extracted and saved.",
+			});
 			router.navigate({ to: "/editor", search: { resumeId: saved.id } });
 		},
 		[router],

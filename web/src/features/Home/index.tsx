@@ -1,6 +1,17 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, AlertTitle } from "#/components/ui/alert";
+import {
+	AlertDialog,
+	AlertDialogClose,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogPopup,
+	AlertDialogTitle,
+} from "#/components/ui/alert-dialog";
+import { Button } from "#/components/ui/button";
+import { toastManager } from "#/components/ui/toast";
 import type { ChangeSet } from "#/lib/changes";
 import { computeChanges } from "#/lib/changes";
 import type { SavedResume } from "#/lib/db";
@@ -29,6 +40,7 @@ const HomeFeature = () => {
 	const [downloading, setDownloading] = useState(false);
 	const [downloadError, setDownloadError] = useState<string | null>(null);
 	const [resumes, setResumes] = useState<SavedResume[]>([]);
+	const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 	const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	const changes: ChangeSet = useMemo(() => {
@@ -102,28 +114,57 @@ const HomeFeature = () => {
 			a.click();
 			a.remove();
 			URL.revokeObjectURL(url);
+			toastManager.add({
+				type: "success",
+				title: "PDF downloaded",
+				description: `${slug}-resume.pdf`,
+			});
 		} catch (err) {
-			setDownloadError(err instanceof Error ? err.message : String(err));
+			const message = err instanceof Error ? err.message : String(err);
+			setDownloadError(message);
+			toastManager.add({
+				type: "error",
+				title: "Download failed",
+				description: message,
+			});
 		} finally {
 			setDownloading(false);
 		}
 	}
 
-	async function handleReset() {
-		if (!confirm("Delete this resume and return to upload?")) return;
+	async function handleConfirmDelete() {
+		setShowDeleteDialog(false);
 		if (resumeId) {
 			await deleteResume(resumeId);
 		} else {
 			await clearResumeData();
 		}
-		listResumes().then(setResumes);
-		navigate({ to: "/" });
+		const remaining = await listResumes();
+		setResumes(remaining);
+		toastManager.add({
+			type: "success",
+			title: "Resume deleted",
+			description: "The resume has been permanently removed.",
+		});
+		if (remaining.length > 0) {
+			navigate({
+				to: "/editor",
+				search: { resumeId: remaining[0].id },
+			});
+		} else {
+			navigate({ to: "/" });
+		}
 	}
 
 	async function handleNewResume() {
 		if (!confirm("Create a new blank resume? Current changes are auto-saved."))
 			return;
 		const saved = await saveResume(sampleData as ResumeData, "New Resume");
+		toastManager.add({
+			type: "success",
+			title: "New resume created",
+			description: "A blank resume has been added.",
+		});
 		navigate({ to: "/editor", search: { resumeId: saved.id } });
 		setData(sampleData as ResumeData);
 		setBaselineData(structuredClone(sampleData as ResumeData));
@@ -140,7 +181,7 @@ const HomeFeature = () => {
 				resumes={resumes}
 				changes={changes}
 				onNewResume={handleNewResume}
-				onReset={handleReset}
+				onDeleteClick={() => setShowDeleteDialog(true)}
 				onMarkReviewed={handleMarkReviewed}
 				onDownload={handleDownload}
 				downloading={downloading}
@@ -155,6 +196,28 @@ const HomeFeature = () => {
 			)}
 
 			<EditorPane data={data} onChange={setData} changes={changes} />
+
+			<AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+				<AlertDialogPopup>
+					<AlertDialogHeader>
+						<AlertDialogTitle>Delete resume?</AlertDialogTitle>
+						<AlertDialogDescription>
+							This will permanently delete this resume. You cannot undo this action.
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogClose render={<Button variant="ghost" />}>
+							Cancel
+						</AlertDialogClose>
+						<AlertDialogClose
+							render={<Button variant="destructive" />}
+							onClick={handleConfirmDelete}
+						>
+							Delete
+						</AlertDialogClose>
+					</AlertDialogFooter>
+				</AlertDialogPopup>
+			</AlertDialog>
 		</div>
 	);
 };
