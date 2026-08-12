@@ -1,9 +1,11 @@
 import { useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Spinner } from "#/components/ui/spinner";
 import { listResumes, saveResume } from "#/lib/db";
 import { extractTextFromPdf } from "#/lib/extract-pdf-text";
+import sampleData from "#/lib/sample-resume-data.json";
+import type { ResumeData } from "#/lib/types";
 import { extractResumeData } from "#/server/extract-resume";
-import { Spinner } from "#/components/ui/spinner";
 import UploadOverlay from "./components/upload-overlay";
 import {
 	CTASection,
@@ -16,7 +18,6 @@ import {
 } from "./sections";
 import type { Phase } from "./types";
 import { loadSettings, phaseLabels } from "./utils";
-import { emptyResumeData } from "#/lib/types";
 
 export default function LandingFeature() {
 	const router = useRouter();
@@ -107,8 +108,7 @@ export default function LandingFeature() {
 	}, []);
 
 	const handleCreateNew = useCallback(async () => {
-		const empty = emptyResumeData();
-		const saved = await saveResume(empty);
+		const saved = await saveResume(sampleData as ResumeData);
 		router.navigate({ to: "/editor", search: { resumeId: saved.id } });
 	}, [router]);
 
@@ -136,12 +136,20 @@ export default function LandingFeature() {
 }
 			`}</style>
 			<div className="min-h-screen bg-background">
-				<Navigation hasResumes={hasResumes} onUploadClick={handleUploadClick} onCreateNew={handleCreateNew} />
-				<HeroSection onUploadClick={handleUploadClick} onCreateNew={handleCreateNew} />
+				<Navigation
+					hasResumes={hasResumes}
+				/>
+				<HeroSection
+					onUploadClick={handleUploadClick}
+					onCreateNew={handleCreateNew}
+				/>
 				<HowItWorksSection />
 				<SkillsShowcaseSection />
 				<PrivacySection />
-				<CTASection onUploadClick={handleUploadClick} onCreateNew={handleCreateNew} />
+				<CTASection
+					onUploadClick={handleUploadClick}
+					onCreateNew={handleCreateNew}
+				/>
 				<Footer />
 
 				<input
