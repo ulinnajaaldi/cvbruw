@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { listResumes, saveResume } from "#/lib/db";
 import { extractTextFromPdf } from "#/lib/extract-pdf-text";
 import { extractResumeData } from "#/server/extract-resume";
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from "#/components/ui/spinner";
 import UploadOverlay from "./components/upload-overlay";
 import {
 	CTASection,

@@ -16,10 +16,10 @@ import sampleData from "#/lib/sample-resume-data.json";
 import type { ResumeData } from "#/lib/types";
 import { Route as EditorRoute } from "#/routes/editor";
 import { generatePdf } from "#/server/generate-pdf";
-import { Alert, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@/components/ui/menu";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Alert, AlertTitle } from "#/components/ui/alert";
+import { Button } from "#/components/ui/button";
+import { Menu, MenuItem, MenuPopup, MenuTrigger } from "#/components/ui/menu";
+import { ScrollArea } from "#/components/ui/scroll-area";
 
 type SaveStatus = "idle" | "saving" | "saved";
 

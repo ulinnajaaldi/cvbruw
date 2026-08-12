@@ -4,11 +4,11 @@ import { getSkillById } from "#/lib/skills";
 import type { ResumeData } from "#/lib/types";
 import type { AISuggestion } from "#/server/ai-generate";
 import { generateAISuggestions } from "#/server/ai-generate";
-import { Alert, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
+import { Alert, AlertTitle } from "#/components/ui/alert";
+import { Button } from "#/components/ui/button";
+import { Card, CardContent } from "#/components/ui/card";
+import { Label } from "#/components/ui/label";
+import { Spinner } from "#/components/ui/spinner";
 import { AISkillSelector } from "./AISkillSelector";
 import type { ActiveStep } from "./ResumeEditor";
 

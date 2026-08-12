@@ -1,16 +1,16 @@
 import { ArrowLeft, ArrowRight, Plus, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AISuggestion } from "#/server/ai-generate";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Button } from "#/components/ui/button";
+import { Input } from "#/components/ui/input";
+import { ScrollArea } from "#/components/ui/scroll-area";
 import {
 	Select,
 	SelectItem,
 	SelectPopup,
 	SelectTrigger,
 	SelectValue,
-} from "@/components/ui/select";
+} from "#/components/ui/select";
 import { moveItem, removeAt, updateAt } from "../lib/array-utils";
 import type { ResumeData, ResumeSection } from "../lib/types";
 import { AIPanel } from "./AIPanel";

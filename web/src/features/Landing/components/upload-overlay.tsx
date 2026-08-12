@@ -1,15 +1,15 @@
 import { ChevronDown, Settings, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Button } from "#/components/ui/button";
+import { Input } from "#/components/ui/input";
+import { Label } from "#/components/ui/label";
 import {
 	Select,
 	SelectItem,
 	SelectPopup,
 	SelectTrigger,
 	SelectValue,
-} from "@/components/ui/select";
+} from "#/components/ui/select";
 import { PROVIDERS, SETTINGS_KEY } from "../config";
 import type { SavedSettings } from "../types";
 import { loadSettings } from "../utils";

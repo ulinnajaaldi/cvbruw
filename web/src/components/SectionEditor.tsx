@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
+import { Button } from "#/components/ui/button";
+import { Input } from "#/components/ui/input";
+import { Switch } from "#/components/ui/switch";
 import { moveItem, removeAt, updateAt } from "../lib/array-utils";
 import type { ResumeSection } from "../lib/types";
 import {

@@ -8,15 +8,15 @@ import {
 	parseSkillFromMarkdown,
 	saveCustomSkill,
 } from "#/lib/skills";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Button } from "#/components/ui/button";
+import { Label } from "#/components/ui/label";
 import {
 	Select,
 	SelectItem,
 	SelectPopup,
 	SelectTrigger,
 	SelectValue,
-} from "@/components/ui/select";
+} from "#/components/ui/select";
 
 interface AISkillSelectorProps {
 	value: string;

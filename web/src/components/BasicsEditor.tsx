@@ -1,9 +1,9 @@
 import { Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
-import { Field, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { Button } from "#/components/ui/button";
+import { Card, CardHeader, CardPanel, CardTitle } from "#/components/ui/card";
+import { Field, FieldLabel } from "#/components/ui/field";
+import { Input } from "#/components/ui/input";
+import { Textarea } from "#/components/ui/textarea";
 import type { ResumeBasics } from "../lib/types";
 
 export function BasicsEditor({
