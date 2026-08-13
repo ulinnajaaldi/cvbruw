@@ -1,5 +1,12 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { MoreHorizontal, Plus, Trash2, Check } from "lucide-react";
+import {
+	Check,
+	Download,
+	Layers,
+	MoreHorizontal,
+	Plus,
+	Trash2,
+} from "lucide-react";
 import { Button } from "#/components/ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "#/components/ui/menu";
 import type { ChangeSet } from "#/lib/changes";
@@ -30,16 +37,14 @@ export function Header({
 	const navigate = useNavigate();
 
 	return (
-		<header className="shrink-0 border-b border-border px-4 py-2.5 flex items-center justify-between gap-3">
-			<div className="flex items-center gap-3 min-w-0">
-				<Link
-					to="/"
-					className="shrink-0 text-xs text-muted-foreground hover:text-foreground transition-colors"
-				>
-					← Back
-				</Link>
+		<header className="shrink-0 border-b border-border px-2 sm:px-4 py-2 flex items-center justify-between gap-1 sm:gap-3">
+			<div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
 				<div className="min-w-0">
-					<h1 className="text-sm font-semibold truncate">CVBRUW</h1>
+					<Link to="/" aria-label="Back to home">
+						<h1 className="text-sm font-semibold truncate leading-tight">
+							CVBRUW
+						</h1>
+					</Link>
 					<div className="flex items-center gap-1.5">
 						<span
 							className={`size-1.5 rounded-full shrink-0 ${
@@ -50,7 +55,7 @@ export function Header({
 										: "bg-muted-foreground/40"
 							}`}
 						/>
-						<p className="text-[11px] text-muted-foreground">
+						<p className="text-[11px] text-muted-foreground ">
 							{saveStatus === "saving" && "Saving…"}
 							{saveStatus === "saved" && "Saved"}
 							{saveStatus === "idle" && "Not saved yet"}
@@ -59,9 +64,24 @@ export function Header({
 				</div>
 			</div>
 
-			<div className="flex items-center gap-1.5 shrink-0">
+			<div className="flex items-center gap-0.5 sm:gap-1.5 shrink-0">
 				<Menu>
-					<MenuTrigger render={<Button variant="ghost" size="sm" />}>
+					<MenuTrigger
+						render={
+							<Button variant="ghost" size="icon-sm" className="sm:hidden" />
+						}
+					>
+						<Layers className="size-4" />
+					</MenuTrigger>
+					<MenuTrigger
+						render={
+							<Button
+								variant="ghost"
+								size="sm"
+								className="hidden sm:inline-flex"
+							/>
+						}
+					>
 						Resume
 					</MenuTrigger>
 					<MenuPopup align="start">
@@ -91,7 +111,7 @@ export function Header({
 				</Menu>
 
 				<Menu>
-					<MenuTrigger render={<Button variant="ghost" size="icon" className="size-8" />}>
+					<MenuTrigger render={<Button variant="ghost" size="icon-sm" />}>
 						<MoreHorizontal className="size-4" />
 					</MenuTrigger>
 					<MenuPopup align="end">
@@ -112,8 +132,23 @@ export function Header({
 					</MenuPopup>
 				</Menu>
 
-				<Button onClick={onDownload} disabled={downloading} size="sm">
-					{downloading ? "Generating…" : "Download PDF"}
+				<Button
+					onClick={onDownload}
+					disabled={downloading}
+					size="sm"
+					className="px-2.5 sm:px-4"
+				>
+					{downloading ? (
+						<>
+							<span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent sm:mr-1.5" />
+							<span className="hidden sm:inline">Generating…</span>
+						</>
+					) : (
+						<>
+							<Download className="size-3.5 sm:mr-1.5" />
+							<span className="hidden sm:inline">Download PDF</span>
+						</>
+					)}
 				</Button>
 			</div>
 		</header>

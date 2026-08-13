@@ -30,7 +30,7 @@ const Navigation = ({ hasResumes }: { hasResumes: boolean }) => {
 							to="/editor"
 							className="text-sm text-muted-foreground transition-colors hover:text-foreground"
 						>
-							Open resume
+							Open editor
 						</Link>
 					)}
 				</div>

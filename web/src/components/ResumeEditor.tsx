@@ -1,6 +1,5 @@
 import { ArrowLeft, ArrowRight, Plus, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { AISuggestion } from "#/server/ai-generate";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { ScrollArea } from "#/components/ui/scroll-area";
@@ -11,6 +10,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "#/components/ui/select";
+import type { AISuggestion } from "#/server/ai-generate";
 import { moveItem, removeAt, updateAt } from "../lib/array-utils";
 import type { ResumeData, ResumeSection } from "../lib/types";
 import { AIPanel } from "./AIPanel";
@@ -131,9 +131,9 @@ export function ResumeEditor({
 	}
 
 	function handleAIImproveItem(itemIndex: number) {
-		if (!step || step.kind !== "section") return;
+		if (step?.kind !== "section") return;
 		const sec = data.sections.find((s) => s.id === step.id);
-		if (!sec || sec.type !== "timeline") return;
+		if (sec?.type !== "timeline") return;
 		const item = sec.items[itemIndex];
 		if (!item) return;
 

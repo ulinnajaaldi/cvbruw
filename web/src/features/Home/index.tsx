@@ -1,5 +1,6 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { FileText, Upload, Users } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, AlertTitle } from "#/components/ui/alert";
 import {
 	AlertDialog,
@@ -11,6 +12,15 @@ import {
 	AlertDialogTitle,
 } from "#/components/ui/alert-dialog";
 import { Button } from "#/components/ui/button";
+import {
+	Dialog,
+	DialogClose,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogPopup,
+	DialogTitle,
+} from "#/components/ui/dialog";
 import { toastManager } from "#/components/ui/toast";
 import type { ChangeSet } from "#/lib/changes";
 import { computeChanges } from "#/lib/changes";
@@ -22,10 +32,14 @@ import {
 	loadResume,
 	saveResume,
 } from "#/lib/db";
+import { extractTextFromPdf } from "#/lib/extract-pdf-text";
 import sampleData from "#/lib/sample-resume-data.json";
 import type { ResumeData } from "#/lib/types";
+import { emptyResumeData } from "#/lib/types";
 import { Route as EditorRoute } from "#/routes/editor";
+import { extractResumeData } from "#/server/extract-resume";
 import { generatePdf } from "#/server/generate-pdf";
+import { loadSettings } from "#/features/Landing/utils";
 import { EditorPane, Header } from "./sections";
 import type { SaveStatus } from "./types";
 
@@ -41,6 +55,10 @@ const HomeFeature = () => {
 	const [downloadError, setDownloadError] = useState<string | null>(null);
 	const [resumes, setResumes] = useState<SavedResume[]>([]);
 	const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+	const [showNewDialog, setShowNewDialog] = useState(false);
+	const [uploadPhase, setUploadPhase] = useState<"idle" | "extracting" | "calling-llm" | "saving">("idle");
+	const [uploadError, setUploadError] = useState<string | null>(null);
+	const newFileInputRef = useRef<HTMLInputElement>(null);
 	const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	const changes: ChangeSet = useMemo(() => {
@@ -156,19 +174,106 @@ const HomeFeature = () => {
 		}
 	}
 
-	async function handleNewResume() {
-		if (!confirm("Create a new blank resume? Current changes are auto-saved."))
-			return;
-		const saved = await saveResume(sampleData as ResumeData, "New Resume");
+	async function handleNewBlank() {
+		setShowNewDialog(false);
+		const saved = await saveResume(emptyResumeData(), "Blank Resume");
 		toastManager.add({
 			type: "success",
-			title: "New resume created",
-			description: "A blank resume has been added.",
+			title: "Blank resume created",
+			description: "Start filling in your details.",
+		});
+		navigate({ to: "/editor", search: { resumeId: saved.id } });
+		setData(emptyResumeData());
+		setBaselineData(structuredClone(emptyResumeData()));
+	}
+
+	async function handleNewSample() {
+		setShowNewDialog(false);
+		const saved = await saveResume(sampleData as ResumeData, "Sample Resume");
+		toastManager.add({
+			type: "success",
+			title: "Sample resume created",
+			description: "Pre-filled with example data. Edit to make it yours.",
 		});
 		navigate({ to: "/editor", search: { resumeId: saved.id } });
 		setData(sampleData as ResumeData);
 		setBaselineData(structuredClone(sampleData as ResumeData));
 	}
+
+	function handleNewUploadClick() {
+		setShowNewDialog(false);
+		newFileInputRef.current?.click();
+	}
+
+	const handleNewFileSelected = useCallback(
+		async (e: React.ChangeEvent<HTMLInputElement>) => {
+			const file = e.target.files?.[0];
+			if (!file) return;
+
+			if (file.type !== "application/pdf") {
+				setUploadError("Please upload a PDF file.");
+				return;
+			}
+
+			const s = loadSettings();
+			if (!s.apiKey.trim()) {
+				navigate({ to: "/" });
+				toastManager.add({
+					type: "warning",
+					title: "API key required",
+					description: "Configure your AI provider on the upload page first.",
+				});
+				return;
+			}
+
+			setUploadPhase("extracting");
+			setUploadError(null);
+
+			let text: string;
+			try {
+				text = await extractTextFromPdf(file);
+			} catch {
+				setUploadError("Failed to read PDF. Try a different file.");
+				setUploadPhase("idle");
+				return;
+			}
+
+			if (!text) {
+				setUploadError("This PDF appears to be a scanned image. Please upload a text-based PDF.");
+				setUploadPhase("idle");
+				return;
+			}
+
+			setUploadPhase("calling-llm");
+			const result = await extractResumeData({
+				data: {
+					text,
+					apiKey: s.apiKey.trim(),
+					baseUrl: s.baseUrl.trim(),
+					model: s.model.trim(),
+				},
+			});
+
+			if (!result.success) {
+				setUploadError(result.error);
+				setUploadPhase("idle");
+				return;
+			}
+
+			setUploadPhase("saving");
+			const saved = await saveResume(result.data, result.data.basics.name || "Imported Resume");
+			toastManager.add({
+				type: "success",
+				title: "Resume imported",
+				description: "Your resume has been extracted and saved.",
+			});
+			navigate({ to: "/editor", search: { resumeId: saved.id } });
+			setData(result.data);
+			setBaselineData(structuredClone(result.data));
+			setUploadPhase("idle");
+		},
+		[navigate],
+	);
 
 	function handleMarkReviewed() {
 		setBaselineData(structuredClone(data));
@@ -180,7 +285,7 @@ const HomeFeature = () => {
 				saveStatus={saveStatus}
 				resumes={resumes}
 				changes={changes}
-				onNewResume={handleNewResume}
+				onNewResume={() => setShowNewDialog(true)}
 				onDeleteClick={() => setShowDeleteDialog(true)}
 				onMarkReviewed={handleMarkReviewed}
 				onDownload={handleDownload}
@@ -218,6 +323,96 @@ const HomeFeature = () => {
 					</AlertDialogFooter>
 				</AlertDialogPopup>
 			</AlertDialog>
+
+			<Dialog open={showNewDialog} onOpenChange={setShowNewDialog}>
+				<DialogPopup>
+					<DialogHeader>
+						<DialogTitle>Create new resume</DialogTitle>
+						<DialogDescription>
+							Choose how you'd like to start.
+						</DialogDescription>
+					</DialogHeader>
+
+					<div className="px-6 pb-2">
+						{uploadPhase !== "idle" ? (
+							<div className="flex flex-col items-center gap-3 py-8">
+								<div className="size-8 animate-spin rounded-full border-2 border-muted border-t-foreground" />
+								<p className="text-sm text-muted-foreground">
+									{uploadPhase === "extracting" && "Extracting text from PDF…"}
+									{uploadPhase === "calling-llm" && "Analyzing with AI…"}
+									{uploadPhase === "saving" && "Saving resume…"}
+								</p>
+							</div>
+						) : (
+							<div className="grid gap-2">
+								<button
+									type="button"
+									className="flex items-start gap-3 rounded-lg border border-border p-4 text-left transition-colors hover:bg-accent/50"
+									onClick={handleNewBlank}
+								>
+									<div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-muted">
+										<FileText className="size-4 text-muted-foreground" />
+									</div>
+									<div>
+										<p className="text-sm font-medium">Blank resume</p>
+										<p className="text-xs text-muted-foreground">
+											Start from scratch with empty fields.
+										</p>
+									</div>
+								</button>
+								<button
+									type="button"
+									className="flex items-start gap-3 rounded-lg border border-border p-4 text-left transition-colors hover:bg-accent/50"
+									onClick={handleNewSample}
+								>
+									<div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-muted">
+										<Users className="size-4 text-muted-foreground" />
+									</div>
+									<div>
+										<p className="text-sm font-medium">Sample resume</p>
+										<p className="text-xs text-muted-foreground">
+											Pre-filled with example data. Edit to make it yours.
+										</p>
+									</div>
+								</button>
+								<button
+									type="button"
+									className="flex items-start gap-3 rounded-lg border border-border p-4 text-left transition-colors hover:bg-accent/50"
+									onClick={handleNewUploadClick}
+								>
+									<div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-muted">
+										<Upload className="size-4 text-muted-foreground" />
+									</div>
+									<div>
+										<p className="text-sm font-medium">Import from PDF</p>
+										<p className="text-xs text-muted-foreground">
+											Upload an existing resume. AI extracts the content.
+										</p>
+									</div>
+								</button>
+							</div>
+						)}
+
+						{uploadError && (
+							<p className="mt-2 text-xs text-destructive">{uploadError}</p>
+						)}
+					</div>
+
+					<DialogFooter>
+						<DialogClose render={<Button variant="ghost" />}>
+							Cancel
+						</DialogClose>
+					</DialogFooter>
+				</DialogPopup>
+			</Dialog>
+
+			<input
+				ref={newFileInputRef}
+				type="file"
+				accept=".pdf,application/pdf"
+				className="hidden"
+				onChange={handleNewFileSelected}
+			/>
 		</div>
 	);
 };

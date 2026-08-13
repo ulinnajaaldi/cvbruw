@@ -15,16 +15,51 @@
 
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html,
 body,
 #app {
   min-height: 100%;
+  overscroll-behavior: none;
 }
 
 body {
   margin: 0;
+  -webkit-touch-callout: none;
+}
+
+button,
+a,
+input,
+select,
+textarea,
+[role="button"] {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-mono;
+  }
+  code, kbd, samp, pre {
+    font-family: var(--font-mono);
+  }
 }
 
 @theme inline {
