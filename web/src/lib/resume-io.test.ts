@@ -207,6 +207,26 @@ describe("normalization details", () => {
 		expect(withTitle.ok && withTitle.data.basics.title).toBe("Engineer");
 		expect(withNumber.ok && withNumber.data.basics).not.toHaveProperty("title");
 	});
+
+	it("makes duplicate section ids unique in input order", () => {
+		const result = parseResumeJson(
+			JSON.stringify({
+				basics: {},
+				sections: [
+					{ id: "work", title: "First", type: "timeline", items: [] },
+					{ id: "work", title: "Second", type: "freeform", items: [] },
+				],
+			}),
+		);
+		expect(result.ok).toBe(true);
+		if (!result.ok) return;
+		expect(result.data.sections).toHaveLength(2);
+		expect(result.data.sections.map((s) => s.id)).toEqual(["work", "work-2"]);
+		expect(result.data.sections.map((s) => s.title)).toEqual([
+			"First",
+			"Second",
+		]);
+	});
 });
 
 describe("resumeFileName", () => {

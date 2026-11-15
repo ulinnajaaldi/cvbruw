@@ -98,6 +98,25 @@ function normalizeSection(raw: unknown): ResumeSection | null {
 	return freeform;
 }
 
+/**
+ * The editor resolves sections by `id` alone, so duplicates would silently edit
+ * the wrong section. Keep the first occurrence's id and suffix later ones.
+ */
+function uniquifySectionIds(sections: ResumeSection[]): void {
+	const taken = new Set<string>();
+	for (const section of sections) {
+		if (!taken.has(section.id)) {
+			taken.add(section.id);
+			continue;
+		}
+		const base = section.id;
+		let suffix = 2;
+		while (taken.has(`${base}-${suffix}`)) suffix++;
+		section.id = `${base}-${suffix}`;
+		taken.add(section.id);
+	}
+}
+
 export function serializeResume(data: ResumeData): string {
 	return JSON.stringify(data, null, 2);
 }
@@ -138,6 +157,7 @@ export function parseResumeJson(raw: string): ParseResumeResult {
 		const section = normalizeSection(rawSection);
 		if (section) sections.push(section);
 	}
+	uniquifySectionIds(sections);
 
 	if (rawSections.length > 0 && sections.length === 0) {
 		return { ok: false, error: NO_SECTIONS_ERROR };
