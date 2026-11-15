@@ -1,79 +1,28 @@
-# CV ATS Maker
+# cvbruw
 
-ATS-friendly resume generator: JSON data → HTML/Tailwind template → PDF via headless Chrome.
+ATS-friendly resume generator. Bring your own AI.
 
-## Prerequisites
-
-- [Bun](https://bun.sh) (recommended) or Node.js 18+
-- Chromium (bundled via Puppeteer)
-
-## Setup
+## Quick Start
 
 ```bash
+git clone https://github.com/{user}/cvbruw.git
+cd cvbruw/web
 bun install
+bun dev
 ```
 
-If Puppeteer's bundled Chromium fails to launch (common on minimal servers):
+Open http://localhost:3000 → paste JSON → export PDF.
 
-```bash
-npx puppeteer browsers install chrome
-```
+## What It Does
 
-## Generate PDF
+cvbruw converts a JSON resume into a PDF with a React-PDF template (`@react-pdf/renderer`). You control the data; the tool handles formatting so applicant tracking systems can read it.
 
-```bash
-# Uses data/resume-data.json → <name>-resume.pdf
-bun run generate
+## Features
 
-# Or specify input/output explicitly
-bun scripts/generate.js data/resume-data.json output.pdf
-```
-
-## Edit Resume
-
-Edit `data/resume-data.json` — no need to touch template or CSS.
-
-### Data structure
-
-```json
-{
-  "basics": {
-    "name": "Your Name",
-    "phone": "+...",
-    "email": "...",
-    "links": [{ "label": "...", "url": "..." }],
-    "location": "...",
-    "title": "...",
-    "summary": "..."
-  },
-  "sections": [
-    {
-      "id": "work",
-      "title": "Work Experience",
-      "type": "timeline",
-      "items": [
-        {
-          "organization": "Company",
-          "location": "City",
-          "dateStart": "Mon YYYY",
-          "dateEnd": "Mon YYYY",
-          "role": "Title",
-          "highlights": ["Accomplishment 1", "..."]
-        }
-      ]
-    }
-  ]
-}
-```
-
-Section types: `timeline` (work/education) or `freeform` (skills/achievements).
-
-## Project structure
-
-```
-data/resume-data.json   # resume content (JSON)
-src/template.js         # HTML markup (Tailwind classes)
-src/input.css           # Tailwind directives
-src/render.js           # renderResumeHtml() + renderResumePdf()
-scripts/generate.js     # CLI: JSON → PDF
-```
+- JSON → PDF in one CLI step, using React-PDF
+- No template edits—just update the JSON
+- Timeline or freeform sections for work, education, skills
+- React-PDF renderer; no system Chromium needed
+- Monorepo: web editor + core PDF generator
+- Export/import resume JSON for backup and CLI hand-off.
+- Zero runtime config—works out of the box
