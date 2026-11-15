@@ -2,7 +2,7 @@
 name: cv-ats-maker
 description: Generates an ATS-friendly PDF resume/CV from structured JSON resume data. Use this skill when the user asks to create, update, export, or regenerate a resume/CV as a PDF, or gives/edits resume content (work experience, education, skills) and wants a downloadable document out of it.
 license: MIT
-compatibility: Requires Bun 1.0+, and Chromium dependencies for Puppeteer (on Debian/Ubuntu: run `npx puppeteer browsers install chrome` once, or install via apt the standard headless-Chromium shared libraries). No internet access is required at generation time once dependencies are installed.
+compatibility: Requires Bun 1.0+. Run `bun install` once from the repo root.
 metadata:
   author: cv-ats-maker project
   version: "0.1"
@@ -11,9 +11,9 @@ metadata:
 # CV ATS Maker
 
 Turns structured resume data (JSON) into a polished, ATS-friendly PDF, using a
-single HTML/Tailwind template rendered through headless Chrome. The same
-template is reused for both the web preview (if the project's web app is
-running) and this PDF export, so there is exactly one visual source of truth.
+single React-PDF template (`@react-pdf/renderer`). The web app's PDF export
+uses the same document component, so there is exactly one visual source of
+truth.
 
 ## When to use this skill
 
@@ -31,21 +31,21 @@ that's a different, unrelated task.
 This is a plain CLI invocation. No web server needs to be running.
 
 ```bash
-bash scripts/generate.sh <path-to-data.json> <path-to-output.pdf>
+bun packages/generator/scripts/generate.js <path-to-data.json> <path-to-output.pdf>
 ```
 
-- `scripts/generate.sh` resolves the actual project location relative to
-  itself, so it works regardless of the caller's current directory.
+- Run it from the repo root (the script resolves relative paths against the
+  current directory).
+- The data file is a bare `ResumeData` object — exactly what the web app's
+  "Export JSON" menu item produces.
 - First run in a fresh environment installs nothing automatically — see
-  "First-time setup" below if `npm run generate` fails with a missing
-  dependency error.
-- The compiled CSS is rebuilt automatically only when the template changed
-  since the last build, so repeated calls are fast.
+  "First-time setup" below if the command fails with a missing dependency
+  error.
 
 ## Input data shape
 
 Write the resume data to a JSON file matching this shape before calling the
-script (see `../../data/resume-data.json` in the project for a complete real
+script (see `packages/generator/data/resume-data.json` in the project for a
 example):
 
 ```json
@@ -102,21 +102,15 @@ and exits non-zero — surface that error rather than guessing what went wrong.
 
 ## First-time setup (only needed once per machine)
 
-If the script fails because `puppeteer` or `tailwindcss` aren't installed
-yet:
+If the script fails because dependencies aren't installed yet:
 
 ```bash
-cd <project-root>   # two levels up from this skill's scripts/ folder
-npm install
+cd <project-root>
+bun install
 ```
 
-If Puppeteer's bundled Chromium fails to launch (common on a bare VPS due to
-missing shared libraries), install the missing system packages Puppeteer's
-error message names, or run:
-
-```bash
-npx puppeteer browsers install chrome
-```
+The renderer is `@react-pdf/renderer`, so no system Chromium or browser
+download is required.
 
 ## Common edge cases
 

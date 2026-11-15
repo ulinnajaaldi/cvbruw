@@ -2,10 +2,12 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import {
 	Check,
 	Download,
+	FileJson,
 	Layers,
 	MoreHorizontal,
 	Plus,
 	Trash2,
+	Upload,
 } from "lucide-react";
 import { Button } from "#/components/ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "#/components/ui/menu";
@@ -21,6 +23,8 @@ interface HeaderProps {
 	onDeleteClick: () => void;
 	onMarkReviewed: () => void;
 	onDownload: () => void;
+	onExportJson: () => void;
+	onImportJson: () => void;
 	downloading: boolean;
 }
 
@@ -32,6 +36,8 @@ export function Header({
 	onDeleteClick,
 	onMarkReviewed,
 	onDownload,
+	onExportJson,
+	onImportJson,
 	downloading,
 }: HeaderProps) {
 	const navigate = useNavigate();
@@ -118,6 +124,14 @@ export function Header({
 						<MenuItem onClick={onNewResume}>
 							<Plus className="size-4 mr-2" />
 							New resume
+						</MenuItem>
+						<MenuItem onClick={onExportJson}>
+							<FileJson className="size-4 mr-2" />
+							Export JSON
+						</MenuItem>
+						<MenuItem onClick={onImportJson}>
+							<Upload className="size-4 mr-2" />
+							Import JSON
 						</MenuItem>
 						{changes.hasChanges && (
 							<MenuItem onClick={onMarkReviewed}>

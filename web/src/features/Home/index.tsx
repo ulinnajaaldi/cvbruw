@@ -22,6 +22,7 @@ import {
 	DialogTitle,
 } from "#/components/ui/dialog";
 import { toastManager } from "#/components/ui/toast";
+import { loadSettings } from "#/features/Landing/utils";
 import type { ChangeSet } from "#/lib/changes";
 import { computeChanges } from "#/lib/changes";
 import type { SavedResume } from "#/lib/db";
@@ -33,13 +34,17 @@ import {
 	saveResume,
 } from "#/lib/db";
 import { extractTextFromPdf } from "#/lib/extract-pdf-text";
+import {
+	parseResumeJson,
+	resumeFileName,
+	serializeResume,
+} from "#/lib/resume-io";
 import sampleData from "#/lib/sample-resume-data.json";
 import type { ResumeData } from "#/lib/types";
 import { emptyResumeData } from "#/lib/types";
 import { Route as EditorRoute } from "#/routes/editor";
 import { extractResumeData } from "#/server/extract-resume";
 import { generatePdf } from "#/server/generate-pdf";
-import { loadSettings } from "#/features/Landing/utils";
 import { EditorPane, Header } from "./sections";
 import type { SaveStatus } from "./types";
 
@@ -53,12 +58,16 @@ const HomeFeature = () => {
 	const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
 	const [downloading, setDownloading] = useState(false);
 	const [downloadError, setDownloadError] = useState<string | null>(null);
+	const [jsonImportError, setJsonImportError] = useState<string | null>(null);
 	const [resumes, setResumes] = useState<SavedResume[]>([]);
 	const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 	const [showNewDialog, setShowNewDialog] = useState(false);
-	const [uploadPhase, setUploadPhase] = useState<"idle" | "extracting" | "calling-llm" | "saving">("idle");
+	const [uploadPhase, setUploadPhase] = useState<
+		"idle" | "extracting" | "calling-llm" | "saving"
+	>("idle");
 	const [uploadError, setUploadError] = useState<string | null>(null);
 	const newFileInputRef = useRef<HTMLInputElement>(null);
+	const jsonFileInputRef = useRef<HTMLInputElement>(null);
 	const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	const changes: ChangeSet = useMemo(() => {
@@ -150,6 +159,26 @@ const HomeFeature = () => {
 		}
 	}
 
+	function handleExportJson() {
+		const fileName = resumeFileName(data);
+		const blob = new Blob([serializeResume(data)], {
+			type: "application/json",
+		});
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement("a");
+		a.href = url;
+		a.download = fileName;
+		document.body.appendChild(a);
+		a.click();
+		a.remove();
+		URL.revokeObjectURL(url);
+		toastManager.add({
+			type: "success",
+			title: "JSON exported",
+			description: fileName,
+		});
+	}
+
 	async function handleConfirmDelete() {
 		setShowDeleteDialog(false);
 		if (resumeId) {
@@ -239,7 +268,9 @@ const HomeFeature = () => {
 			}
 
 			if (!text) {
-				setUploadError("This PDF appears to be a scanned image. Please upload a text-based PDF.");
+				setUploadError(
+					"This PDF appears to be a scanned image. Please upload a text-based PDF.",
+				);
 				setUploadPhase("idle");
 				return;
 			}
@@ -261,7 +292,10 @@ const HomeFeature = () => {
 			}
 
 			setUploadPhase("saving");
-			const saved = await saveResume(result.data, result.data.basics.name || "Imported Resume");
+			const saved = await saveResume(
+				result.data,
+				result.data.basics.name || "Imported Resume",
+			);
 			toastManager.add({
 				type: "success",
 				title: "Resume imported",
@@ -271,6 +305,53 @@ const HomeFeature = () => {
 			setData(result.data);
 			setBaselineData(structuredClone(result.data));
 			setUploadPhase("idle");
+		},
+		[navigate],
+	);
+
+	const handleImportJsonSelected = useCallback(
+		async (e: React.ChangeEvent<HTMLInputElement>) => {
+			const file = e.target.files?.[0];
+			e.target.value = "";
+			if (!file) return;
+
+			let text: string;
+			try {
+				text = await file.text();
+			} catch {
+				setJsonImportError("Could not read this file.");
+				toastManager.add({
+					type: "error",
+					title: "Import failed",
+					description: "Could not read this file.",
+				});
+				return;
+			}
+
+			const result = parseResumeJson(text);
+			if (!result.ok) {
+				setJsonImportError(result.error);
+				toastManager.add({
+					type: "error",
+					title: "Import failed",
+					description: result.error,
+				});
+				return;
+			}
+
+			const saved = await saveResume(
+				result.data,
+				result.data.basics.name || "Imported Resume",
+			);
+			navigate({ to: "/editor", search: { resumeId: saved.id } });
+			setData(result.data);
+			setBaselineData(structuredClone(result.data));
+			setJsonImportError(null);
+			toastManager.add({
+				type: "success",
+				title: "Resume imported",
+				description: "A new resume was created from this JSON file.",
+			});
 		},
 		[navigate],
 	);
@@ -290,12 +371,21 @@ const HomeFeature = () => {
 				onMarkReviewed={handleMarkReviewed}
 				onDownload={handleDownload}
 				downloading={downloading}
+				onExportJson={handleExportJson}
+				onImportJson={() => jsonFileInputRef.current?.click()}
 			/>
 
 			{downloadError && (
 				<div className="mx-4 mt-3 shrink-0">
 					<Alert variant="error">
 						<AlertTitle>{downloadError}</AlertTitle>
+					</Alert>
+				</div>
+			)}
+			{jsonImportError && (
+				<div className="mx-4 mt-3 shrink-0">
+					<Alert variant="error">
+						<AlertTitle>{jsonImportError}</AlertTitle>
 					</Alert>
 				</div>
 			)}
@@ -307,7 +397,8 @@ const HomeFeature = () => {
 					<AlertDialogHeader>
 						<AlertDialogTitle>Delete resume?</AlertDialogTitle>
 						<AlertDialogDescription>
-							This will permanently delete this resume. You cannot undo this action.
+							This will permanently delete this resume. You cannot undo this
+							action.
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
@@ -412,6 +503,13 @@ const HomeFeature = () => {
 				accept=".pdf,application/pdf"
 				className="hidden"
 				onChange={handleNewFileSelected}
+			/>
+			<input
+				ref={jsonFileInputRef}
+				type="file"
+				accept=".json,application/json"
+				className="hidden"
+				onChange={handleImportJsonSelected}
 			/>
 		</div>
 	);
