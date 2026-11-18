@@ -1,5 +1,4 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { FileText, Upload, Users } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, AlertTitle } from "#/components/ui/alert";
 import {
@@ -12,15 +11,6 @@ import {
 	AlertDialogTitle,
 } from "#/components/ui/alert-dialog";
 import { Button } from "#/components/ui/button";
-import {
-	Dialog,
-	DialogClose,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogPopup,
-	DialogTitle,
-} from "#/components/ui/dialog";
 import { toastManager } from "#/components/ui/toast";
 import { loadSettings } from "#/features/Landing/utils";
 import { useUndoableState } from "#/hooks/use-undoable-state";
@@ -29,10 +19,11 @@ import type { ChangeSet } from "#/lib/changes";
 import { computeChanges } from "#/lib/changes";
 import type { SavedResume } from "#/lib/db";
 import {
-	clearResumeData,
 	deleteResume,
+	duplicateResume,
 	listResumes,
 	loadResume,
+	renameResume,
 	saveResume,
 } from "#/lib/db";
 import { extractTextFromPdf } from "#/lib/extract-pdf-text";
@@ -48,7 +39,9 @@ import { Route as EditorRoute } from "#/routes/editor";
 import { extractResumeData } from "#/server/extract-resume";
 import { generatePdf } from "#/server/generate-pdf";
 import { EditorPane, Header } from "./sections";
+import { CreateResumeDialog } from "./sections/create-resume-dialog";
 import { ReadinessDialog } from "./sections/readiness-dialog";
+import { ResumeLibraryDialog } from "./sections/resume-library-dialog";
 import type { SaveStatus } from "./types";
 
 const HomeFeature = () => {
@@ -74,6 +67,7 @@ const HomeFeature = () => {
 	const [resumes, setResumes] = useState<SavedResume[]>([]);
 	const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 	const [showNewDialog, setShowNewDialog] = useState(false);
+	const [showLibrary, setShowLibrary] = useState(false);
 	const [uploadPhase, setUploadPhase] = useState<
 		"idle" | "extracting" | "calling-llm" | "saving"
 	>("idle");
@@ -233,27 +227,51 @@ const HomeFeature = () => {
 
 	async function handleConfirmDelete() {
 		setShowDeleteDialog(false);
-		if (resumeId) {
-			await deleteResume(resumeId);
-		} else {
-			await clearResumeData();
-		}
-		const remaining = await listResumes();
-		setResumes(remaining);
+		await handleDeleteResume(resumeId || "current");
+	}
+
+	const handleSelectResume = (id: string) => {
+		setShowLibrary(false);
+		navigate({ to: "/editor", search: { resumeId: id } });
+	};
+
+	const handleRenameResume = async (id: string, name: string) => {
+		const updated = await renameResume(id, name);
+		if (!updated) return;
+		setResumes(await listResumes());
 		toastManager.add({
 			type: "success",
-			title: "Resume deleted",
-			description: "The resume has been permanently removed.",
+			title: "Resume renamed",
+			description: updated.name,
 		});
-		if (remaining.length > 0) {
-			navigate({
-				to: "/editor",
-				search: { resumeId: remaining[0].id },
-			});
-		} else {
-			navigate({ to: "/" });
+	};
+
+	const handleDuplicateResume = async (id: string) => {
+		const copy = await duplicateResume(id);
+		if (!copy) return;
+		setResumes(await listResumes());
+		setShowLibrary(false);
+		toastManager.add({
+			type: "success",
+			title: "Resume duplicated",
+			description: copy.name,
+		});
+		navigate({ to: "/editor", search: { resumeId: copy.id } });
+	};
+
+	const handleDeleteResume = async (id: string) => {
+		await deleteResume(id);
+		const remaining = await listResumes();
+		setResumes(remaining);
+		toastManager.add({ type: "success", title: "Resume deleted" });
+		if (id === (resumeId || "current")) {
+			if (remaining.length > 0) {
+				navigate({ to: "/editor", search: { resumeId: remaining[0].id } });
+			} else {
+				navigate({ to: "/" });
+			}
 		}
-	}
+	};
 
 	async function handleNewBlank() {
 		setShowNewDialog(false);
@@ -286,6 +304,11 @@ const HomeFeature = () => {
 	function handleNewUploadClick() {
 		setShowNewDialog(false);
 		newFileInputRef.current?.click();
+	}
+
+	function handleNewJsonClick() {
+		setShowNewDialog(false);
+		jsonFileInputRef.current?.click();
 	}
 
 	const handleNewFileSelected = useCallback(
@@ -422,6 +445,7 @@ const HomeFeature = () => {
 				changes={changes}
 				onNewResume={() => setShowNewDialog(true)}
 				onDeleteClick={() => setShowDeleteDialog(true)}
+				onOpenLibrary={() => setShowLibrary(true)}
 				onMarkReviewed={handleMarkReviewed}
 				onDownload={handleDownload}
 				onCheckReadiness={() => setShowReadiness(true)}
@@ -475,87 +499,31 @@ const HomeFeature = () => {
 				</AlertDialogPopup>
 			</AlertDialog>
 
-			<Dialog open={showNewDialog} onOpenChange={setShowNewDialog}>
-				<DialogPopup>
-					<DialogHeader>
-						<DialogTitle>Create new resume</DialogTitle>
-						<DialogDescription>
-							Choose how you'd like to start.
-						</DialogDescription>
-					</DialogHeader>
+			<CreateResumeDialog
+				open={showNewDialog}
+				onOpenChange={setShowNewDialog}
+				uploadPhase={uploadPhase}
+				uploadError={uploadError}
+				onBlank={handleNewBlank}
+				onSample={handleNewSample}
+				onImportPdf={handleNewUploadClick}
+				onImportJson={handleNewJsonClick}
+			/>
 
-					<div className="px-6 pb-2">
-						{uploadPhase !== "idle" ? (
-							<div className="flex flex-col items-center gap-3 py-8">
-								<div className="size-8 animate-spin rounded-full border-2 border-muted border-t-foreground" />
-								<p className="text-sm text-muted-foreground">
-									{uploadPhase === "extracting" && "Extracting text from PDF…"}
-									{uploadPhase === "calling-llm" && "Analyzing with AI…"}
-									{uploadPhase === "saving" && "Saving resume…"}
-								</p>
-							</div>
-						) : (
-							<div className="grid gap-2">
-								<button
-									type="button"
-									className="flex items-start gap-3 rounded-lg border border-border p-4 text-left transition-colors hover:bg-accent/50"
-									onClick={handleNewBlank}
-								>
-									<div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-muted">
-										<FileText className="size-4 text-muted-foreground" />
-									</div>
-									<div>
-										<p className="text-sm font-medium">Blank resume</p>
-										<p className="text-xs text-muted-foreground">
-											Start from scratch with empty fields.
-										</p>
-									</div>
-								</button>
-								<button
-									type="button"
-									className="flex items-start gap-3 rounded-lg border border-border p-4 text-left transition-colors hover:bg-accent/50"
-									onClick={handleNewSample}
-								>
-									<div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-muted">
-										<Users className="size-4 text-muted-foreground" />
-									</div>
-									<div>
-										<p className="text-sm font-medium">Sample resume</p>
-										<p className="text-xs text-muted-foreground">
-											Pre-filled with example data. Edit to make it yours.
-										</p>
-									</div>
-								</button>
-								<button
-									type="button"
-									className="flex items-start gap-3 rounded-lg border border-border p-4 text-left transition-colors hover:bg-accent/50"
-									onClick={handleNewUploadClick}
-								>
-									<div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-muted">
-										<Upload className="size-4 text-muted-foreground" />
-									</div>
-									<div>
-										<p className="text-sm font-medium">Import from PDF</p>
-										<p className="text-xs text-muted-foreground">
-											Upload an existing resume. AI extracts the content.
-										</p>
-									</div>
-								</button>
-							</div>
-						)}
-
-						{uploadError && (
-							<p className="mt-2 text-xs text-destructive">{uploadError}</p>
-						)}
-					</div>
-
-					<DialogFooter>
-						<DialogClose render={<Button variant="ghost" />}>
-							Cancel
-						</DialogClose>
-					</DialogFooter>
-				</DialogPopup>
-			</Dialog>
+			<ResumeLibraryDialog
+				open={showLibrary}
+				onOpenChange={setShowLibrary}
+				resumes={resumes}
+				currentId={resumeId || "current"}
+				onSelect={handleSelectResume}
+				onRename={handleRenameResume}
+				onDuplicate={handleDuplicateResume}
+				onDelete={handleDeleteResume}
+				onCreate={() => {
+					setShowLibrary(false);
+					setShowNewDialog(true);
+				}}
+			/>
 
 			<ReadinessDialog
 				open={showReadiness}

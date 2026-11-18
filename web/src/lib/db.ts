@@ -1,4 +1,5 @@
 import { type IDBPDatabase, openDB } from "idb";
+import { uniqueCopyName } from "./resume-names";
 import type { ResumeData } from "./types";
 
 const DB_NAME = "cv-ats-maker";
@@ -74,6 +75,37 @@ export async function saveResume(
 export async function deleteResume(id: string): Promise<void> {
 	const db = await getDB();
 	await db.delete(STORE_NAME, id);
+}
+
+export async function renameResume(
+	id: string,
+	name: string,
+): Promise<SavedResume | null> {
+	const trimmed = name.trim();
+	if (!trimmed) return null;
+
+	const resume = await loadResume(id);
+	if (!resume) return null;
+
+	const updated: SavedResume = {
+		...resume,
+		name: trimmed,
+		updatedAt: Date.now(),
+	};
+	const db = await getDB();
+	await db.put(STORE_NAME, updated, id);
+	return updated;
+}
+
+export async function duplicateResume(id: string): Promise<SavedResume | null> {
+	const source = await loadResume(id);
+	if (!source) return null;
+
+	const existing = await listResumes();
+	const names = existing.map((r) => r.name);
+	const copyName = uniqueCopyName(source.name, names);
+
+	return saveResume(structuredClone(source.data), copyName);
 }
 
 /** @deprecated Use loadResume("current") instead */

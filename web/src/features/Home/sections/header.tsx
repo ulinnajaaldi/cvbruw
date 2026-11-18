@@ -3,6 +3,7 @@ import {
 	Check,
 	Download,
 	FileJson,
+	FolderOpen,
 	Layers,
 	MoreHorizontal,
 	Plus,
@@ -24,6 +25,7 @@ interface HeaderProps {
 	changes: ChangeSet;
 	onNewResume: () => void;
 	onDeleteClick: () => void;
+	onOpenLibrary: () => void;
 	onMarkReviewed: () => void;
 	onDownload: () => void;
 	onExportJson: () => void;
@@ -43,6 +45,7 @@ export function Header({
 	changes,
 	onNewResume,
 	onDeleteClick,
+	onOpenLibrary,
 	onMarkReviewed,
 	onDownload,
 	onExportJson,
@@ -128,6 +131,10 @@ export function Header({
 								</div>
 							</MenuItem>
 						))}
+						<MenuItem onClick={onOpenLibrary}>
+							<FolderOpen className="size-4 mr-2" />
+							Manage resumes
+						</MenuItem>
 					</MenuPopup>
 				</Menu>
 

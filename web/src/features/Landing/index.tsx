@@ -2,10 +2,13 @@ import { useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Spinner } from "#/components/ui/spinner";
 import { toastManager } from "#/components/ui/toast";
+import { CreateResumeDialog } from "#/features/Home/sections/create-resume-dialog";
 import { listResumes, saveResume } from "#/lib/db";
 import { extractTextFromPdf } from "#/lib/extract-pdf-text";
+import { parseResumeJson } from "#/lib/resume-io";
 import sampleData from "#/lib/sample-resume-data.json";
 import type { ResumeData } from "#/lib/types";
+import { emptyResumeData } from "#/lib/types";
 import { extractResumeData } from "#/server/extract-resume";
 import UploadOverlay from "./components/upload-overlay";
 import {
@@ -25,8 +28,10 @@ export default function LandingFeature() {
 	const [phase, setPhase] = useState<Phase>("idle");
 	const [error, setError] = useState<string | null>(null);
 	const fileInputRef = useRef<HTMLInputElement>(null);
+	const jsonFileInputRef = useRef<HTMLInputElement>(null);
 	const [hasResumes, setHasResumes] = useState(false);
 	const [showUploadOverlay, setShowUploadOverlay] = useState(false);
+	const [showCreateDialog, setShowCreateDialog] = useState(false);
 
 	useEffect(() => {
 		listResumes().then((r) => setHasResumes(r.length > 0));
@@ -113,10 +118,61 @@ export default function LandingFeature() {
 		}
 	}, []);
 
-	const handleCreateNew = useCallback(async () => {
-		const saved = await saveResume(sampleData as ResumeData);
+	const handleStartFromScratch = useCallback(() => {
+		setShowCreateDialog(true);
+	}, []);
+
+	const handleCreateBlank = useCallback(async () => {
+		setShowCreateDialog(false);
+		const saved = await saveResume(emptyResumeData(), "Blank Resume");
 		router.navigate({ to: "/editor", search: { resumeId: saved.id } });
 	}, [router]);
+
+	const handleCreateSample = useCallback(async () => {
+		setShowCreateDialog(false);
+		const saved = await saveResume(sampleData as ResumeData, "Sample Resume");
+		router.navigate({ to: "/editor", search: { resumeId: saved.id } });
+	}, [router]);
+
+	const handleCreateImportPdf = useCallback(() => {
+		setShowCreateDialog(false);
+		const s = loadSettings();
+		if (s.apiKey.trim()) {
+			fileInputRef.current?.click();
+		} else {
+			setShowUploadOverlay(true);
+		}
+	}, []);
+
+	const handleCreateImportJson = useCallback(() => {
+		setShowCreateDialog(false);
+		jsonFileInputRef.current?.click();
+	}, []);
+
+	const handleJsonFileSelected = useCallback(
+		async (e: React.ChangeEvent<HTMLInputElement>) => {
+			const file = e.target.files?.[0];
+			if (!file) return;
+			const parsed = parseResumeJson(await file.text());
+			e.target.value = "";
+			if (!parsed.ok) {
+				setError(parsed.error);
+				setShowCreateDialog(true);
+				return;
+			}
+			const saved = await saveResume(
+				parsed.data,
+				parsed.data.basics.name || "Imported Resume",
+			);
+			toastManager.add({
+				type: "success",
+				title: "Resume imported",
+				description: saved.name,
+			});
+			router.navigate({ to: "/editor", search: { resumeId: saved.id } });
+		},
+		[router],
+	);
 
 	return (
 		<>
@@ -142,19 +198,17 @@ export default function LandingFeature() {
 }
 			`}</style>
 			<div className="min-h-screen bg-background">
-				<Navigation
-					hasResumes={hasResumes}
-				/>
+				<Navigation hasResumes={hasResumes} />
 				<HeroSection
 					onUploadClick={handleUploadClick}
-					onCreateNew={handleCreateNew}
+					onCreateNew={handleStartFromScratch}
 				/>
 				<HowItWorksSection />
 				<SkillsShowcaseSection />
 				<PrivacySection />
 				<CTASection
 					onUploadClick={handleUploadClick}
-					onCreateNew={handleCreateNew}
+					onCreateNew={handleStartFromScratch}
 				/>
 				<Footer />
 
@@ -164,6 +218,24 @@ export default function LandingFeature() {
 					accept=".pdf,application/pdf"
 					className="hidden"
 					onChange={handleFileSelect}
+				/>
+				<input
+					ref={jsonFileInputRef}
+					type="file"
+					accept=".json,application/json"
+					className="hidden"
+					onChange={handleJsonFileSelected}
+				/>
+
+				<CreateResumeDialog
+					open={showCreateDialog}
+					onOpenChange={setShowCreateDialog}
+					uploadPhase={phase === "done" ? "saving" : phase}
+					uploadError={error}
+					onBlank={handleCreateBlank}
+					onSample={handleCreateSample}
+					onImportPdf={handleCreateImportPdf}
+					onImportJson={handleCreateImportJson}
 				/>
 
 				{showUploadOverlay && (
