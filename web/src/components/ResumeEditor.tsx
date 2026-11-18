@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, Briefcase, Plus, Sparkles } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { ScrollArea } from "#/components/ui/scroll-area";
@@ -10,6 +10,11 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "#/components/ui/select";
+import {
+	consumePendingAiMode,
+	setPreferredSkillId,
+	TAILOR_JOB_MODE,
+} from "#/lib/ai-mode";
 import type { AISuggestion } from "#/lib/ai-suggestions";
 import { type ApplyResult, applySuggestions } from "#/lib/apply-suggestions";
 import { moveItem, removeAt, updateAt } from "../lib/array-utils";
@@ -47,12 +52,25 @@ export type ActiveStep =
 	  }
 	| { kind: "add" };
 
+function sectionChipLabel(title: string): string {
+	return (
+		title
+			.replace(/\s*&\s.*$/, "")
+			.replace(/\s+(experience|section)$/i, "")
+			.trim() || title
+	);
+}
+
 export function ResumeEditor({
 	data,
 	onChange,
+	hasAiKey,
+	onOpenAiSettings,
 }: {
 	data: ResumeData;
 	onChange: (data: ResumeData) => void;
+	hasAiKey: boolean;
+	onOpenAiSettings: () => void;
 }) {
 	const [newSectionType, setNewSectionType] = useState<"timeline" | "freeform">(
 		"timeline",
@@ -63,20 +81,25 @@ export function ResumeEditor({
 	const [tailorMode, setTailorMode] = useState(false);
 	const [aiItemContext, setAiItemContext] = useState<string | null>(null);
 
-	const stepperRef = useRef<HTMLDivElement>(null);
-
 	useEffect(() => {
-		const container = stepperRef.current;
-		if (!container) return;
-		const active = container.children[currentStep] as HTMLElement | undefined;
-		if (active) {
-			active.scrollIntoView({
-				behavior: "smooth",
-				block: "nearest",
-				inline: "center",
-			});
+		const pendingMode = consumePendingAiMode();
+		if (!pendingMode) return;
+		if (pendingMode === TAILOR_JOB_MODE) {
+			setTailorMode(true);
+		} else {
+			setPreferredSkillId(pendingMode);
 		}
-	}, [currentStep]);
+		setShowAIPanel(true);
+	}, []);
+
+	function openAiPanel(mode: "improve" | "tailor") {
+		if (!hasAiKey) {
+			onOpenAiSettings();
+			return;
+		}
+		setTailorMode(mode === "tailor");
+		setShowAIPanel(true);
+	}
 
 	const steps: StepEntry[] = [
 		{ kind: "basics" },
@@ -89,6 +112,8 @@ export function ResumeEditor({
 	];
 
 	const totalSteps = steps.length;
+	const contentSteps = steps.filter((s) => s.kind !== "add").length;
+	const onAddStep = steps[currentStep]?.kind === "add";
 	const atEnd = currentStep >= totalSteps - 1;
 	const atStart = currentStep <= 0;
 
@@ -192,65 +217,78 @@ Improve the bullet points using the XYZ formula: "Accomplished [X] as measured b
 	return (
 		<div className="flex flex-col h-full overflow-hidden">
 			{/* Stepper */}
-			<ScrollArea className="shrink-0 h-auto max-h-24">
-				<div ref={stepperRef} className="flex items-center gap-1 px-1 py-2">
-					{steps.map((s, i) => {
-						const active = i === currentStep;
-						const label =
-							s.kind === "basics"
-								? "Basics"
-								: s.kind === "add"
-									? "Add"
-									: s.title || "Section";
-						return (
-							<button
-								key={s.kind === "section" ? s.id : s.kind}
-								type="button"
-								onClick={() => goToStep(i)}
-								className={[
-									"shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-colors",
-									"inline-flex items-center gap-1",
-									active
-										? "bg-primary text-primary-foreground"
-										: "bg-muted text-muted-foreground hover:bg-muted/80",
-								].join(" ")}
-							>
-								{s.kind === "add" ? (
-									<Plus className="size-3" />
-								) : (
-									<span className="opacity-60">{i + 1}</span>
-								)}
-								<span>{label}</span>
-							</button>
-						);
-					})}
-				</div>
-			</ScrollArea>
+			<div className="flex shrink-0 flex-wrap items-center gap-1 border-b px-1 py-2">
+				{steps.map((s, i) => {
+					const active = i === currentStep;
+					const label =
+						s.kind === "basics"
+							? "Basics"
+							: s.kind === "add"
+								? "Add"
+								: sectionChipLabel(s.title || "Section");
+					return (
+						<button
+							key={s.kind === "section" ? s.id : s.kind}
+							type="button"
+							onClick={() => goToStep(i)}
+							title={s.kind === "section" ? s.title : undefined}
+							aria-current={active ? "step" : undefined}
+							aria-label={
+								s.kind === "add"
+									? "Add a section"
+									: `Step ${i + 1} of ${contentSteps}: ${s.kind === "section" ? s.title : label}`
+							}
+							className={[
+								"inline-flex max-w-full shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ring-1 transition-colors",
+								active
+									? "bg-blue-50 text-blue-700 ring-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:ring-blue-900"
+									: "bg-muted text-foreground/75 ring-transparent hover:bg-muted/80 hover:text-foreground",
+							].join(" ")}
+						>
+							{s.kind === "add" ? (
+								<Plus className="size-3" />
+							) : (
+								<span className="opacity-60">{i + 1}</span>
+							)}
+							<span className="max-w-32 truncate">{label}</span>
+						</button>
+					);
+				})}
+			</div>
 
-			{/* AI button */}
-			<div className="shrink-0 px-1 py-1 flex items-center gap-1">
+			{/* AI actions */}
+			<div className="flex shrink-0 flex-wrap items-center gap-1.5 px-1 py-2">
 				<Button
-					variant="ghost"
 					size="sm"
-					onClick={() => {
-						setTailorMode(false);
-						setShowAIPanel(true);
-					}}
+					className="border-blue-600 bg-blue-600 text-white hover:bg-blue-700"
+					onClick={() => openAiPanel("improve")}
 				>
 					<Sparkles className="size-3.5" />
 					AI Improve
 				</Button>
 				<Button
-					variant="ghost"
 					size="sm"
-					onClick={() => {
-						setTailorMode(true);
-						setShowAIPanel(true);
-					}}
+					variant="outline"
+					onClick={() => openAiPanel("tailor")}
 				>
 					<Briefcase className="size-3.5" />
 					Tailor to job
 				</Button>
+				<button
+					type="button"
+					onClick={onOpenAiSettings}
+					title={
+						hasAiKey
+							? "AI provider and key configured"
+							: "Add an API key to enable AI features"
+					}
+					className="ml-auto inline-flex items-center gap-1.5 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+				>
+					<span
+						className={`size-1.5 rounded-full ${hasAiKey ? "bg-emerald-500" : "bg-amber-500"}`}
+					/>
+					{hasAiKey ? "AI key ready" : "Add AI key"}
+				</button>
 			</div>
 
 			{/* Step content */}
@@ -342,7 +380,9 @@ Improve the bullet points using the XYZ formula: "Accomplished [X] as measured b
 					Previous
 				</Button>
 				<span className="text-xs text-muted-foreground tabular-nums">
-					{currentStep + 1} / {totalSteps}
+					{onAddStep
+						? "Add a section"
+						: `Step ${currentStep + 1} of ${contentSteps}`}
 				</span>
 				<Button
 					variant="outline"
@@ -363,6 +403,7 @@ Improve the bullet points using the XYZ formula: "Accomplished [X] as measured b
 					initialContext={aiItemContext}
 					startInTailorMode={tailorMode}
 					onApplySuggestions={handleApplyAISuggestions}
+					onOpenSettings={onOpenAiSettings}
 					onClose={() => {
 						setShowAIPanel(false);
 						setTailorMode(false);

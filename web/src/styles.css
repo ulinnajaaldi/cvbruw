@@ -55,7 +55,7 @@ textarea {
     @apply bg-background text-foreground;
   }
   html {
-    @apply font-mono;
+    @apply font-sans;
   }
   code, kbd, samp, pre {
     font-family: var(--font-mono);
@@ -294,7 +294,7 @@ textarea {
     @apply bg-background text-foreground;
   }
   html {
-    @apply font-mono;
+    @apply font-sans;
   }
   code, kbd, samp, pre {
     font-family: var(--font-mono);

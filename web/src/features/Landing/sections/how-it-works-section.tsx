@@ -1,10 +1,9 @@
-import type React from "react";
 import { STEPS } from "../config";
 
 const HowItWorksSection: React.FC = () => {
 	return (
 		<section id="how-it-works" className="border-t border-border px-4 py-20">
-			<div className="mx-auto max-w-4xl">
+			<div className="mx-auto max-w-5xl">
 				<div className="mb-12 text-center">
 					<h2 className="font-heading text-3xl font-bold tracking-tight md:text-4xl">
 						How it works
@@ -14,23 +13,26 @@ const HowItWorksSection: React.FC = () => {
 					</p>
 				</div>
 
-				<div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[1fr_auto_1fr_auto_1fr]">
+				<div className="mx-auto grid max-w-4xl grid-cols-1 items-start gap-6 md:grid-cols-[1fr_auto_1fr_auto_1fr]">
 					{STEPS.map((step, i) => (
 						<div key={step.label} className="contents">
-							<div className="flex flex-col items-center gap-3 text-center">
+							<div className="flex h-full flex-col items-center gap-3 text-center">
 								<div
-									className={`opacity-0 animate-fade-up animate-delay-${(i + 1) * 100} flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-600`}
+									className={`animate-fade-up animate-delay-${(i + 1) * 100} flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-blue-600 opacity-0`}
 								>
+									<span className="flex size-5 items-center justify-center rounded-full border border-blue-600/30 text-[10px] tabular-nums">
+										{i + 1}
+									</span>
 									<step.icon className="size-4" />
 									{step.label}
 								</div>
 								<h3
-									className={`opacity-0 animate-fade-up animate-delay-${(i + 1) * 100} text-lg font-semibold`}
+									className={`animate-fade-up animate-delay-${(i + 1) * 100} text-lg font-semibold opacity-0`}
 								>
 									{step.title}
 								</h3>
 								<p
-									className={`opacity-0 animate-fade-up animate-delay-${(i + 1) * 100} max-w-60 text-sm leading-relaxed text-muted-foreground`}
+									className={`animate-fade-up animate-delay-${(i + 1) * 100} max-w-60 text-sm leading-relaxed text-muted-foreground opacity-0`}
 								>
 									{step.description}
 								</p>
@@ -38,7 +40,7 @@ const HowItWorksSection: React.FC = () => {
 							{i < STEPS.length - 1 && (
 								<>
 									<div className="my-4 border-b border-dashed border-border md:hidden" />
-									<div className="hidden items-center self-center md:flex">
+									<div className="hidden items-center self-start pt-2 md:flex">
 										<svg
 											width="40"
 											height="12"

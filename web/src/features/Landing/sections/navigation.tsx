@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
+import { buttonVariants } from "#/components/ui/button";
 
 const Navigation = ({ hasResumes }: { hasResumes: boolean }) => {
 	const [mobileOpen, setMobileOpen] = useState(false);
@@ -26,10 +27,7 @@ const Navigation = ({ hasResumes }: { hasResumes: boolean }) => {
 						Privacy
 					</a>
 					{hasResumes && (
-						<Link
-							to="/editor"
-							className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-						>
+						<Link to="/editor" className={buttonVariants({ size: "sm" })}>
 							Open editor
 						</Link>
 					)}
@@ -39,6 +37,8 @@ const Navigation = ({ hasResumes }: { hasResumes: boolean }) => {
 					type="button"
 					className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:hidden"
 					onClick={() => setMobileOpen(!mobileOpen)}
+					aria-label={mobileOpen ? "Close menu" : "Open menu"}
+					aria-expanded={mobileOpen}
 				>
 					{mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
 				</button>
@@ -74,10 +74,13 @@ const Navigation = ({ hasResumes }: { hasResumes: boolean }) => {
 						{hasResumes && (
 							<Link
 								to="/editor"
-								className="rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+								className={buttonVariants({
+									size: "sm",
+									className: "mt-2",
+								})}
 								onClick={() => setMobileOpen(false)}
 							>
-								Open resume
+								Open editor
 							</Link>
 						)}
 					</div>

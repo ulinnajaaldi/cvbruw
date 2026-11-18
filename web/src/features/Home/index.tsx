@@ -39,6 +39,7 @@ import { Route as EditorRoute } from "#/routes/editor";
 import { extractResumeData } from "#/server/extract-resume";
 import { generatePdf } from "#/server/generate-pdf";
 import { EditorPane, Header } from "./sections";
+import { AiSettingsDialog } from "./sections/ai-settings-dialog";
 import { CreateResumeDialog } from "./sections/create-resume-dialog";
 import { ReadinessDialog } from "./sections/readiness-dialog";
 import { ResumeLibraryDialog } from "./sections/resume-library-dialog";
@@ -68,6 +69,9 @@ const HomeFeature = () => {
 	const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 	const [showNewDialog, setShowNewDialog] = useState(false);
 	const [showLibrary, setShowLibrary] = useState(false);
+	const [showAiSettings, setShowAiSettings] = useState(false);
+	const [hasAiKey, setHasAiKey] = useState(false);
+	const [previewPageCount, setPreviewPageCount] = useState(1);
 	const [uploadPhase, setUploadPhase] = useState<
 		"idle" | "extracting" | "calling-llm" | "saving"
 	>("idle");
@@ -81,14 +85,32 @@ const HomeFeature = () => {
 		return computeChanges(baselineData, data);
 	}, [baselineData, data]);
 
-	const atsIssues = useMemo(() => runAtsChecks(data), [data]);
+	const atsIssues = useMemo(() => {
+		const issues = runAtsChecks(data);
+		if (previewPageCount >= 2) {
+			issues.push({
+				id: "ats-warning-page-length",
+				severity: "warning",
+				message: `The preview is ${previewPageCount} pages. Recruiters usually expect one page under 8 years of experience; keep two pages only if every line earns its place.`,
+			});
+		}
+		return issues;
+	}, [data, previewPageCount]);
 	const errorCount = useMemo(
 		() => atsIssues.filter((i) => i.severity === "error").length,
 		[atsIssues],
 	);
+	const currentResumeName =
+		resumes.find((resume) => resume.id === (resumeId || "current"))?.name ||
+		data.basics.name ||
+		"Untitled resume";
 
 	useEffect(() => {
 		listResumes().then(setResumes);
+	}, []);
+
+	useEffect(() => {
+		setHasAiKey(Boolean(loadSettings().apiKey.trim()));
 	}, []);
 
 	useEffect(() => {
@@ -442,6 +464,7 @@ const HomeFeature = () => {
 			<Header
 				saveStatus={saveStatus}
 				resumes={resumes}
+				currentResumeName={currentResumeName}
 				changes={changes}
 				onNewResume={() => setShowNewDialog(true)}
 				onDeleteClick={() => setShowDeleteDialog(true)}
@@ -449,11 +472,12 @@ const HomeFeature = () => {
 				onMarkReviewed={handleMarkReviewed}
 				onDownload={handleDownload}
 				onCheckReadiness={() => setShowReadiness(true)}
+				onOpenAiSettings={() => setShowAiSettings(true)}
 				onUndo={undo}
 				onRedo={redo}
 				canUndo={canUndo}
 				canRedo={canRedo}
-				atsErrorCount={errorCount}
+				atsIssueCount={atsIssues.length}
 				downloading={downloading}
 				onExportJson={handleExportJson}
 				onImportJson={() => jsonFileInputRef.current?.click()}
@@ -474,7 +498,14 @@ const HomeFeature = () => {
 				</div>
 			)}
 
-			<EditorPane data={data} onChange={setData} changes={changes} />
+			<EditorPane
+				data={data}
+				onChange={setData}
+				changes={changes}
+				hasAiKey={hasAiKey}
+				onOpenAiSettings={() => setShowAiSettings(true)}
+				onPreviewPageCountChange={setPreviewPageCount}
+			/>
 
 			<AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
 				<AlertDialogPopup>
@@ -530,6 +561,12 @@ const HomeFeature = () => {
 				onOpenChange={setShowReadiness}
 				issues={atsIssues}
 				onDownload={downloadResume}
+			/>
+
+			<AiSettingsDialog
+				open={showAiSettings}
+				onOpenChange={setShowAiSettings}
+				onSaved={() => setHasAiKey(true)}
 			/>
 
 			<input

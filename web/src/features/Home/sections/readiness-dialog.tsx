@@ -46,7 +46,7 @@ export function ReadinessDialog({
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogPopup className="max-w-lg">
 				<DialogHeader>
-					<DialogTitle>Resume readiness</DialogTitle>
+					<DialogTitle>ATS check</DialogTitle>
 					<DialogDescription>
 						A quick local check before you download. Nothing leaves your
 						browser.

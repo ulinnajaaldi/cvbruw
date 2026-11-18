@@ -7,6 +7,7 @@ import { Label } from "#/components/ui/label";
 import { Spinner } from "#/components/ui/spinner";
 import { Textarea } from "#/components/ui/textarea";
 import { toastManager } from "#/components/ui/toast";
+import { getPreferredSkillId } from "#/lib/ai-mode";
 import type { AISuggestion } from "#/lib/ai-suggestions";
 import type { ApplyResult } from "#/lib/apply-suggestions";
 import {
@@ -26,6 +27,7 @@ interface AIPanelProps {
 	initialContext?: string | null;
 	startInTailorMode?: boolean;
 	onApplySuggestions: (suggestions: AISuggestion[]) => ApplyResult;
+	onOpenSettings?: () => void;
 	onClose: () => void;
 }
 
@@ -88,10 +90,11 @@ export function AIPanel({
 	initialContext,
 	startInTailorMode,
 	onApplySuggestions,
+	onOpenSettings,
 	onClose,
 }: AIPanelProps) {
 	const [selectedSkill, setSelectedSkill] = useState(
-		"frontend-resume-refactor",
+		() => getPreferredSkillId() || "frontend-resume-refactor",
 	);
 	const [context, setContext] = useState(
 		initialContext || generateContextFromStep(activeStep, resumeData),
@@ -118,7 +121,9 @@ export function AIPanel({
 
 		const settings = loadSettings();
 		if (!settings.apiKey) {
-			setError("Please configure your API key in the Landing page first.");
+			setError(
+				"Add your API key in AI provider settings, then generate again.",
+			);
 			setLoading(false);
 			return;
 		}
@@ -295,6 +300,19 @@ export function AIPanel({
 							</>
 						)}
 					</Button>
+
+					{onOpenSettings && (
+						<div className="flex items-center justify-center gap-1 text-xs text-muted-foreground">
+							<span>AI runs on your own API key.</span>
+							<button
+								type="button"
+								className="font-medium text-foreground underline underline-offset-4"
+								onClick={onOpenSettings}
+							>
+								Configure provider
+							</button>
+						</div>
+					)}
 
 					{error && (
 						<Alert variant="error">

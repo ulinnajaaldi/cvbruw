@@ -1,13 +1,5 @@
 import { Upload, X } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
-import type { Skill } from "#/lib/skills";
-import {
-	deleteCustomSkill,
-	getBuiltinSkills,
-	getCustomSkills,
-	parseSkillFromMarkdown,
-	saveCustomSkill,
-} from "#/lib/skills";
 import { Button } from "#/components/ui/button";
 import { Label } from "#/components/ui/label";
 import {
@@ -17,6 +9,14 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "#/components/ui/select";
+import type { Skill } from "#/lib/skills";
+import {
+	deleteCustomSkill,
+	getBuiltinSkills,
+	getCustomSkills,
+	parseSkillFromMarkdown,
+	saveCustomSkill,
+} from "#/lib/skills";
 
 interface AISkillSelectorProps {
 	value: string;
@@ -64,7 +64,9 @@ export function AISkillSelector({ value, onChange }: AISkillSelectorProps) {
 
 	return (
 		<div className="space-y-2">
-			<Label className="text-xs font-medium text-muted-foreground">Skill</Label>
+			<Label className="text-xs font-medium text-muted-foreground">
+				Optimization mode
+			</Label>
 			<div className="flex gap-2">
 				<Select value={value} onValueChange={(v) => v && onChange(v)}>
 					<SelectTrigger className="flex-1">

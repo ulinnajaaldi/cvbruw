@@ -1,14 +1,16 @@
 import {
+	Briefcase,
 	Code,
 	Download,
 	FileText,
 	Server,
-	Settings,
-	Upload,
+	ShieldCheck,
 } from "lucide-react";
 import type { ProviderPreset } from "./types";
 
 export const SETTINGS_KEY = "cvbruw-llm-settings";
+
+export const REPO_URL = "https://github.com/ulinnajaaldi/cvbruw";
 
 export const PROVIDERS: ProviderPreset[] = [
 	{
@@ -37,14 +39,14 @@ export const STEPS = [
 		label: "Create",
 		title: "Build your resume",
 		description:
-			"Start from a blank template or import an existing PDF. Full editor with live preview.",
+			"Start from a blank template or import an existing PDF. Full editor with live, print-accurate preview.",
 	},
 	{
-		icon: Settings,
-		label: "Optimize",
-		title: "AI-powered ATS tuning",
+		icon: ShieldCheck,
+		label: "Check",
+		title: "ATS check + AI tuning",
 		description:
-			"Optional: apply Google XYZ bullets, quantified impact, and standard headers the parsers demand.",
+			"Run a local ATS check for structure, dates, and page length. Optional AI rewrites follow the XYZ formula: achievement, measurable result, and how you did it.",
 	},
 	{
 		icon: Download,
@@ -58,36 +60,77 @@ export const STEPS = [
 export const SKILLS = [
 	{
 		icon: Code,
-		name: "Frontend Refactor",
+		modeId: "frontend-resume-refactor",
+		name: "Frontend resume",
 		description:
 			"Restructure your resume for frontend engineering roles. Highlight systems thinking, component libraries, and UI frameworks.",
 		tags: ["React", "TypeScript", "Design systems"],
 	},
 	{
 		icon: Server,
-		name: "Backend Refactor",
+		modeId: "backend-fullstack-resume-refactor",
+		name: "Backend / full-stack",
 		description:
 			"Optimize for backend and infrastructure roles. Surface scalability wins, API design, and system architecture contributions.",
 		tags: ["APIs", "Databases", "Infra"],
 	},
 	{
-		icon: Upload,
-		name: "Custom Upload",
+		icon: Briefcase,
+		modeId: "tailor-job",
+		name: "Tailor to a job",
 		description:
-			"Provide your own job description and skill list. The AI tailors your resume to that exact role and company.",
-		tags: ["Job-specific", "Custom prompts"],
+			"Paste a job description and see keyword coverage. The AI tailors your resume to that exact role and company.",
+		tags: ["Job-specific", "Keyword coverage"],
 	},
 ];
 
-export const PRIVACY_ITEMS = [
-	{ label: "IndexedDB", description: "Local storage only" },
-	{ label: "Bring Your Own Key", description: "Your API key, your calls" },
-	{ label: "No accounts", description: "No sign-up required" },
-	{ label: "Open source", description: "Audit the code yourself" },
+export interface PrivacyItem {
+	label: string;
+	description: string;
+	href?: string;
+}
+
+export const PRIVACY_ITEMS: PrivacyItem[] = [
+	{
+		label: "Browser storage",
+		description: "Resumes live in IndexedDB on this device, not in an account.",
+	},
+	{ label: "No accounts", description: "No sign-up, no tracking profile." },
+	{
+		label: "Bring your own AI key",
+		description:
+			"Stored locally and sent only when you run an AI request, so your provider bills you directly.",
+	},
+	{
+		label: "Open source",
+		description: "Audit every request yourself on GitHub.",
+		href: REPO_URL,
+	},
 ];
 
-export const PRIVACY_NODES = [
-	{ label: "PDF", sub: "Your file" },
-	{ label: "Browser", sub: "Processed locally" },
-	{ label: "You", sub: "Download result" },
+export interface PrivacyFlow {
+	label: string;
+	hint: string;
+	nodes: { label: string; sub: string }[];
+}
+
+export const PRIVACY_FLOWS: PrivacyFlow[] = [
+	{
+		label: "Stored on your device",
+		hint: "No account. No copy in a database.",
+		nodes: [
+			{ label: "PDF", sub: "Your file" },
+			{ label: "Browser", sub: "IndexedDB" },
+			{ label: "You", sub: "Edit anytime" },
+		],
+	},
+	{
+		label: "Only when you ask",
+		hint: "For one request, then discarded.",
+		nodes: [
+			{ label: "Browser", sub: "Your content" },
+			{ label: "CVBRUW server", sub: "Stateless relay" },
+			{ label: "AI provider", sub: "Your key, your bill" },
+		],
+	},
 ];

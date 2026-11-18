@@ -25,7 +25,9 @@ const UploadOverlay: React.FC<{
 	const [baseUrl, setBaseUrl] = useState(PROVIDERS[0].baseUrl);
 	const [model, setModel] = useState(PROVIDERS[0].model);
 	const [showAdvanced, setShowAdvanced] = useState(false);
-	const [testStatus, setTestStatus] = useState<"idle" | "testing" | "success" | "error">("idle");
+	const [testStatus, setTestStatus] = useState<
+		"idle" | "testing" | "success" | "error"
+	>("idle");
 	const [testError, setTestError] = useState<string | null>(null);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const portalContainerRef = useRef<HTMLDivElement>(null);
@@ -107,7 +109,9 @@ const UploadOverlay: React.FC<{
 				</div>
 
 				<p className="text-sm text-muted-foreground">
-					Enter your API key to process resumes. Stored locally in your browser.
+					Enter your API key to process resumes. It stays in this browser and is
+					sent with each AI request through our stateless server to your
+					provider.
 				</p>
 
 				<div className="space-y-3">

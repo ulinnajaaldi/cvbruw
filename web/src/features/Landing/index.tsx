@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Spinner } from "#/components/ui/spinner";
 import { toastManager } from "#/components/ui/toast";
 import { CreateResumeDialog } from "#/features/Home/sections/create-resume-dialog";
+import { clearPendingAiMode, setPendingAiMode } from "#/lib/ai-mode";
 import { listResumes, saveResume } from "#/lib/db";
 import { extractTextFromPdf } from "#/lib/extract-pdf-text";
 import { parseResumeJson } from "#/lib/resume-io";
@@ -13,6 +14,7 @@ import { extractResumeData } from "#/server/extract-resume";
 import UploadOverlay from "./components/upload-overlay";
 import {
 	CTASection,
+	FaqSection,
 	Footer,
 	HeroSection,
 	HowItWorksSection,
@@ -119,6 +121,12 @@ export default function LandingFeature() {
 	}, []);
 
 	const handleStartFromScratch = useCallback(() => {
+		clearPendingAiMode();
+		setShowCreateDialog(true);
+	}, []);
+
+	const handleSelectMode = useCallback((modeId: string) => {
+		setPendingAiMode(modeId);
 		setShowCreateDialog(true);
 	}, []);
 
@@ -204,8 +212,9 @@ export default function LandingFeature() {
 					onCreateNew={handleStartFromScratch}
 				/>
 				<HowItWorksSection />
-				<SkillsShowcaseSection />
+				<SkillsShowcaseSection onSelectMode={handleSelectMode} />
 				<PrivacySection />
+				<FaqSection />
 				<CTASection
 					onUploadClick={handleUploadClick}
 					onCreateNew={handleStartFromScratch}
@@ -229,7 +238,10 @@ export default function LandingFeature() {
 
 				<CreateResumeDialog
 					open={showCreateDialog}
-					onOpenChange={setShowCreateDialog}
+					onOpenChange={(open) => {
+						setShowCreateDialog(open);
+						if (!open) clearPendingAiMode();
+					}}
 					uploadPhase={phase === "done" ? "saving" : phase}
 					uploadError={error}
 					onBlank={handleCreateBlank}

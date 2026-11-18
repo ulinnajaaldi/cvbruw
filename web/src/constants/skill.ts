@@ -2,7 +2,7 @@ import type { Skill } from "#/lib/skills";
 
 export const FRONT_END_SKILLS: Skill = {
 	id: "frontend-resume-refactor",
-	name: "Frontend Resume Refactor",
+	name: "Frontend resume",
 	description:
 		"Reviews and upgrades frontend/software engineer resumes for top tech companies",
 	source: "builtin",
@@ -39,7 +39,7 @@ export const FRONT_END_SKILLS: Skill = {
 
 export const BACK_END_FULLSTACK_SKILLS: Skill = {
 	id: "backend-fullstack-resume-refactor",
-	name: "Backend/Full-Stack Resume Refactor",
+	name: "Backend / full-stack resume",
 	description:
 		"Reviews and upgrades backend and full-stack software engineer resumes for top tech companies",
 	source: "builtin",

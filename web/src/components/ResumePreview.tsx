@@ -1,5 +1,6 @@
-import { EyeOff } from "lucide-react";
+import { EyeOff, ZoomIn, ZoomOut } from "lucide-react";
 import type { ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChangeSet } from "../lib/changes";
 import {
 	hasBasicsChanged,
@@ -134,52 +135,180 @@ function SectionView({
 	);
 }
 
+const MM_TO_PX = 96 / 25.4;
+const PAGE_WIDTH = 210 * MM_TO_PX;
+const PAGE_HEIGHT = 297 * MM_TO_PX;
+
 export function ResumePreview({
 	data,
 	changes,
+	onPageCountChange,
 }: {
 	data: ResumeData;
 	changes?: ChangeSet;
+	onPageCountChange?: (pages: number) => void;
 }) {
 	const basicsChanged = changes ? hasBasicsChanged(changes) : false;
+	const containerRef = useRef<HTMLDivElement>(null);
+	const pageRef = useRef<HTMLDivElement>(null);
+	const [fitScale, setFitScale] = useState(1);
+	const [zoom, setZoom] = useState(1);
+	const [contentHeight, setContentHeight] = useState(PAGE_HEIGHT);
+
+	useEffect(() => {
+		const container = containerRef.current;
+		if (!container) return;
+
+		function update() {
+			if (!container) return;
+			const available = container.clientWidth - 8;
+			setFitScale(Math.min(1, Math.max(0.3, available / PAGE_WIDTH)));
+		}
+
+		update();
+		const observer = new ResizeObserver(update);
+		observer.observe(container);
+		return () => observer.disconnect();
+	}, []);
+
+	useEffect(() => {
+		const page = pageRef.current;
+		if (!page) return;
+
+		function update() {
+			if (!page) return;
+			setContentHeight(Math.max(page.scrollHeight, PAGE_HEIGHT));
+		}
+
+		update();
+		const observer = new ResizeObserver(update);
+		observer.observe(page);
+		return () => observer.disconnect();
+	}, []);
+
+	const scale = fitScale * zoom;
+	const pageCount = Math.max(1, Math.ceil(contentHeight / PAGE_HEIGHT));
+	const pageBreaks = Array.from({ length: pageCount - 1 }, (_, i) => i + 1);
+	const scaledHeight = contentHeight * scale;
+
+	useEffect(() => {
+		onPageCountChange?.(pageCount);
+	}, [pageCount, onPageCountChange]);
 
 	return (
-		<div className="w-full overflow-x-auto max-lg:py-2">
-			<div className="font-sans text-black w-[210mm] min-h-[297mm] px-[7mm] pt-[12mm] pb-[13mm] mx-auto bg-white shadow-lg">
-				<header
-					className={`text-center ${basicsChanged ? "bg-amber-50 -mx-[7mm] px-[7mm] py-1 rounded" : ""}`}
+		<div className="w-full pb-4 pt-2">
+			<div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-muted-foreground">
+				<span>Preview</span>
+				<div className="flex items-center gap-0.5">
+					<span className="mr-1">
+						A4 · {pageCount} {pageCount === 1 ? "page" : "pages"}
+					</span>
+					<button
+						type="button"
+						onClick={() => setZoom((value) => Math.max(0.5, value - 0.1))}
+						aria-label="Zoom out"
+						title="Zoom out"
+						className="flex size-6 items-center justify-center rounded-md transition-colors hover:bg-accent hover:text-foreground"
+					>
+						<ZoomOut className="size-3.5" />
+					</button>
+					<button
+						type="button"
+						onClick={() => setZoom(1)}
+						title="Fit to width"
+						aria-label={`Zoom ${Math.round(scale * 100)}%, fit to width`}
+						className="min-w-9 rounded-md px-1 py-0.5 text-center tabular-nums transition-colors hover:bg-accent hover:text-foreground"
+					>
+						{Math.round(scale * 100)}%
+					</button>
+					<button
+						type="button"
+						onClick={() => setZoom((value) => Math.min(2, value + 0.1))}
+						aria-label="Zoom in"
+						title="Zoom in"
+						className="flex size-6 items-center justify-center rounded-md transition-colors hover:bg-accent hover:text-foreground"
+					>
+						<ZoomIn className="size-3.5" />
+					</button>
+				</div>
+			</div>
+			<div ref={containerRef} className="w-full">
+				<div
+					className="relative mx-auto"
+					style={{ width: PAGE_WIDTH * scale, height: scaledHeight }}
 				>
-					<h1 className="text-[19pt] font-bold uppercase tracking-[0.5pt]">
-						{data.basics.name || "Your Name"}
-					</h1>
-					<div className="text-[10.5pt] mt-[4pt]">
-						<ContactLine basics={data.basics} />
-					</div>
-					<div className="text-[10.5pt]">{data.basics.location}</div>
-				</header>
+					<div
+						className="absolute left-0 top-0"
+						style={{
+							width: PAGE_WIDTH,
+							transform: `scale(${scale})`,
+							transformOrigin: "top left",
+						}}
+					>
+						<div className="relative">
+							<div
+								ref={pageRef}
+								className="font-sans text-black w-full min-h-[297mm] px-[7mm] pt-[12mm] pb-[13mm] bg-white shadow-lg"
+							>
+								<header
+									className={`text-center ${basicsChanged ? "bg-amber-50 -mx-[7mm] px-[7mm] py-1 rounded" : ""}`}
+								>
+									<h1 className="text-[19pt] font-bold uppercase tracking-[0.5pt]">
+										{data.basics.name || "Your Name"}
+									</h1>
+									<div className="text-[10.5pt] mt-[4pt]">
+										<ContactLine basics={data.basics} />
+									</div>
+									<div className="text-[10.5pt]">{data.basics.location}</div>
+								</header>
 
-				<hr className="border-black mt-2 mb-2" />
+								<hr className="border-black mt-2 mb-2" />
 
-				<p className="text-[10.5pt] text-justify leading-[1.22]">
-					{data.basics.summary}
-				</p>
+								<p className="text-[10.5pt] text-left leading-[1.22]">
+									{data.basics.summary}
+								</p>
 
-				{data.sections.map((section) =>
-					!isSectionEnabled(section) ? (
-						<div
-							key={section.id}
-							className="mt-[8pt] rounded border-2 border-dashed border-gray-300 bg-gray-50/60 px-2 py-2"
-						>
-							<div className="flex items-center justify-center gap-1.5 text-gray-400 text-[9pt]">
-								<EyeOff className="size-3" />
-								<span>{section.title}</span>
-								<span className="font-semibold">— hidden, not in resume</span>
+								{data.sections.map((section) =>
+									!isSectionEnabled(section) ? (
+										<div
+											key={section.id}
+											className="mt-[8pt] rounded border-2 border-dashed border-gray-300 bg-gray-50/60 px-2 py-2"
+										>
+											<div className="flex items-center justify-center gap-1.5 text-gray-400 text-[9pt]">
+												<EyeOff className="size-3" />
+												<span>{section.title}</span>
+												<span className="font-semibold">
+													— hidden, not in resume
+												</span>
+											</div>
+										</div>
+									) : (
+										<SectionView
+											key={section.id}
+											section={section}
+											changes={changes}
+										/>
+									),
+								)}
 							</div>
+
+							{pageBreaks.map((page) => (
+								<div
+									key={page}
+									className="pointer-events-none absolute inset-x-0 flex items-center gap-2"
+									style={{ top: page * PAGE_HEIGHT }}
+									aria-hidden="true"
+								>
+									<span className="h-px flex-1 border-t border-dashed border-neutral-300" />
+									<span className="rounded-full border border-neutral-200 bg-white px-2 py-0.5 text-[8pt] uppercase tracking-wide text-neutral-400">
+										Page {page + 1}
+									</span>
+									<span className="h-px flex-1 border-t border-dashed border-neutral-300" />
+								</div>
+							))}
 						</div>
-					) : (
-						<SectionView key={section.id} section={section} changes={changes} />
-					),
-				)}
+					</div>
+				</div>
 			</div>
 		</div>
 	);

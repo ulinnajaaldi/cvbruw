@@ -22,8 +22,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 			},
 			{
 				name: "viewport",
-				content:
-					"width=device-width, initial-scale=1, viewport-fit=cover",
+				content: "width=device-width, initial-scale=1, viewport-fit=cover",
 			},
 			{
 				name: "theme-color",
@@ -42,7 +41,6 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 				name: "apple-mobile-web-app-title",
 				content: "CVBRUW",
 			},
-
 		],
 		links: [
 			{
@@ -74,7 +72,6 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 				href: "/manifest.json",
 			},
 		],
-
 	}),
 	shellComponent: RootDocument,
 });
@@ -86,21 +83,21 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<HeadContent />
 			</head>
 			<body>
-				<ToastProvider position="bottom-right">
-					{children}
-				</ToastProvider>
-				<TanStackDevtools
-					config={{
-						position: "bottom-right",
-					}}
-					plugins={[
-						{
-							name: "Tanstack Router",
-							render: <TanStackRouterDevtoolsPanel />,
-						},
-						TanStackQueryDevtools,
-					]}
-				/>
+				<ToastProvider position="bottom-right">{children}</ToastProvider>
+				{import.meta.env.VITE_SHOW_DEVTOOLS === "true" && (
+					<TanStackDevtools
+						config={{
+							position: "bottom-right",
+						}}
+						plugins={[
+							{
+								name: "Tanstack Router",
+								render: <TanStackRouterDevtoolsPanel />,
+							},
+							TanStackQueryDevtools,
+						]}
+					/>
+				)}
 				<Scripts />
 			</body>
 		</html>

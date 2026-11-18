@@ -93,20 +93,27 @@ export function BasicsEditor({
 				<Field>
 					<FieldLabel>Links</FieldLabel>
 					<div className="flex flex-col gap-2 w-full">
+						<div className="hidden grid-cols-[1fr_1fr_auto] gap-2 px-1 text-xs text-muted-foreground sm:grid">
+							<span>Label (shown on resume)</span>
+							<span>URL</span>
+							<span className="w-7" />
+						</div>
 						{basics.links.map((link, i) => (
 							<div
 								key={i}
-								className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center"
+								className="grid grid-cols-1 items-stretch gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-center"
 							>
 								<Input
 									value={link.label}
 									onChange={(e) => updateLink(i, { label: e.target.value })}
-									placeholder="linkedin.com/in/..."
+									placeholder="LinkedIn"
+									aria-label={`Link ${i + 1} label`}
 								/>
 								<Input
 									value={link.url}
 									onChange={(e) => updateLink(i, { url: e.target.value })}
-									placeholder="https://..."
+									placeholder="https://linkedin.com/in/..."
+									aria-label={`Link ${i + 1} URL`}
 								/>
 								<Button
 									variant="ghost"
