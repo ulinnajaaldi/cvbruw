@@ -1,4 +1,4 @@
-import { Copy, Pencil, Trash2 } from "lucide-react";
+import { Check, Copy, Pencil, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import {
 	AlertDialog,
@@ -113,14 +113,12 @@ export function ResumeLibraryDialog({
 									const isEditing = editingId === resume.id;
 
 									return (
-										<button
+										<div
 											key={resume.id}
-											type="button"
-											className="flex items-center gap-2 rounded-lg border border-border p-3 transition-colors hover:bg-accent/50 text-left w-full"
-											onClick={() => !isEditing && onSelect(resume.id)}
+											className="flex items-center gap-2 rounded-lg border border-border p-3 transition-colors hover:bg-accent/50"
 										>
 											{isEditing ? (
-												<div className="flex items-center gap-2 flex-1 min-w-0">
+												<div className="flex flex-1 items-center gap-2 min-w-0">
 													<Input
 														value={editName}
 														onChange={(e) => setEditName(e.target.value)}
@@ -138,17 +136,7 @@ export function ResumeLibraryDialog({
 														onClick={() => handleRenameSave(resume.id)}
 														aria-label="Save"
 													>
-														<svg
-															className="size-4"
-															viewBox="0 0 24 24"
-															fill="none"
-															stroke="currentColor"
-															strokeWidth="2"
-															role="img"
-															aria-label="Save"
-														>
-															<polyline points="20 6 9 17 4 12" />
-														</svg>
+														<Check className="size-4" />
 													</Button>
 													<Button
 														variant="ghost"
@@ -156,23 +144,16 @@ export function ResumeLibraryDialog({
 														onClick={handleRenameCancel}
 														aria-label="Cancel"
 													>
-														<svg
-															className="size-4"
-															viewBox="0 0 24 24"
-															fill="none"
-															stroke="currentColor"
-															strokeWidth="2"
-															role="img"
-															aria-label="Cancel"
-														>
-															<line x1="18" y1="6" x2="6" y2="18" />
-															<line x1="6" y1="6" x2="18" y2="18" />
-														</svg>
+														<X className="size-4" />
 													</Button>
 												</div>
 											) : (
 												<>
-													<div className="flex-1 min-w-0 flex items-center gap-2">
+													<button
+														type="button"
+														className="flex flex-1 min-w-0 items-center gap-2 text-left"
+														onClick={() => onSelect(resume.id)}
+													>
 														<span className="truncate text-sm font-medium">
 															{resume.name}
 														</span>
@@ -181,17 +162,14 @@ export function ResumeLibraryDialog({
 																Current
 															</span>
 														)}
-													</div>
+													</button>
 													<span className="text-xs text-muted-foreground shrink-0 hidden sm:inline">
 														{new Date(resume.updatedAt).toLocaleDateString()}
 													</span>
 													<Button
 														variant="ghost"
 														size="icon-sm"
-														onClick={(e) => {
-															e.stopPropagation();
-															handleRenameStart(resume);
-														}}
+														onClick={() => handleRenameStart(resume)}
 														aria-label="Rename"
 													>
 														<Pencil className="size-4" />
@@ -199,10 +177,7 @@ export function ResumeLibraryDialog({
 													<Button
 														variant="ghost"
 														size="icon-sm"
-														onClick={(e) => {
-															e.stopPropagation();
-															onDuplicate(resume.id);
-														}}
+														onClick={() => onDuplicate(resume.id)}
 														aria-label="Duplicate"
 													>
 														<Copy className="size-4" />
@@ -210,10 +185,7 @@ export function ResumeLibraryDialog({
 													<Button
 														variant="ghost"
 														size="icon-sm"
-														onClick={(e) => {
-															e.stopPropagation();
-															handleDeleteConfirm(resume.id);
-														}}
+														onClick={() => handleDeleteConfirm(resume.id)}
 														aria-label="Delete"
 														className="text-destructive hover:text-destructive"
 													>
@@ -221,7 +193,7 @@ export function ResumeLibraryDialog({
 													</Button>
 												</>
 											)}
-										</button>
+										</div>
 									);
 								})}
 							</div>
