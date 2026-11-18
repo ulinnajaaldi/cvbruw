@@ -5,9 +5,15 @@ import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
 import { Label } from "#/components/ui/label";
 import { Spinner } from "#/components/ui/spinner";
+import { Textarea } from "#/components/ui/textarea";
 import { toastManager } from "#/components/ui/toast";
 import type { AISuggestion } from "#/lib/ai-suggestions";
 import type { ApplyResult } from "#/lib/apply-suggestions";
+import {
+	buildTailorContext,
+	computeKeywordCoverage,
+	type KeywordCoverage,
+} from "#/lib/job-match";
 import { getSkillById } from "#/lib/skills";
 import type { ResumeData } from "#/lib/types";
 import { generateAISuggestions } from "#/server/ai-generate";
@@ -18,6 +24,7 @@ interface AIPanelProps {
 	resumeData: ResumeData;
 	activeStep: ActiveStep;
 	initialContext?: string | null;
+	startInTailorMode?: boolean;
 	onApplySuggestions: (suggestions: AISuggestion[]) => ApplyResult;
 	onClose: () => void;
 }
@@ -79,6 +86,7 @@ export function AIPanel({
 	resumeData,
 	activeStep,
 	initialContext,
+	startInTailorMode,
 	onApplySuggestions,
 	onClose,
 }: AIPanelProps) {
@@ -88,6 +96,9 @@ export function AIPanel({
 	const [context, setContext] = useState(
 		initialContext || generateContextFromStep(activeStep, resumeData),
 	);
+	const [jobDescription, setJobDescription] = useState("");
+	const [coverage, setCoverage] = useState<KeywordCoverage | null>(null);
+	const [showTailor, setShowTailor] = useState(Boolean(startInTailorMode));
 	const [loading, setLoading] = useState(false);
 	const [suggestions, setSuggestions] = useState<AISuggestion[]>([]);
 	const [error, setError] = useState<string | null>(null);
@@ -113,11 +124,21 @@ export function AIPanel({
 		}
 
 		try {
+			const effectiveCoverage = jobDescription.trim()
+				? computeKeywordCoverage(jobDescription, resumeData)
+				: null;
+			if (effectiveCoverage) {
+				setCoverage(effectiveCoverage);
+			}
+			const effectiveContext = jobDescription.trim()
+				? `${buildTailorContext(jobDescription, effectiveCoverage as KeywordCoverage)}\n\nAdditional instructions:\n${context}`
+				: context || undefined;
+
 			const result = await generateAISuggestions({
 				data: {
 					resumeData,
 					skillInstructions: skill.content,
-					context: context || undefined,
+					context: effectiveContext,
 					providerId: settings.providerId || "openai",
 					apiKey: settings.apiKey || "",
 					baseUrl: settings.baseUrl || "",
@@ -135,7 +156,7 @@ export function AIPanel({
 		} finally {
 			setLoading(false);
 		}
-	}, [selectedSkill, context, resumeData]);
+	}, [selectedSkill, context, resumeData, jobDescription]);
 
 	const handleToggleAccept = useCallback((id: string) => {
 		setAcceptedIds((prev) => {
@@ -184,6 +205,65 @@ export function AIPanel({
 
 				<div className="flex-1 overflow-auto p-4 space-y-4">
 					<AISkillSelector value={selectedSkill} onChange={setSelectedSkill} />
+
+					<div className="rounded-lg border border-border p-3 space-y-2">
+						<div className="flex items-center justify-between gap-2">
+							<Label className="text-xs font-medium text-muted-foreground">
+								Target job description
+							</Label>
+							<Button
+								variant="ghost"
+								size="sm"
+								onClick={() => setShowTailor((v) => !v)}
+							>
+								{showTailor ? "Hide" : "Show"}
+							</Button>
+						</div>
+						{showTailor && (
+							<>
+								<Textarea
+									rows={5}
+									placeholder="Paste the job description here..."
+									value={jobDescription}
+									onChange={(e) => {
+										setJobDescription(e.target.value);
+										setCoverage(null);
+									}}
+								/>
+								<div className="flex items-center justify-between gap-2">
+									<Button
+										variant="outline"
+										size="sm"
+										disabled={!jobDescription.trim()}
+										onClick={() => {
+											setCoverage(
+												computeKeywordCoverage(jobDescription, resumeData),
+											);
+										}}
+									>
+										Analyze fit
+									</Button>
+									{coverage && (
+										<span className="text-xs text-muted-foreground">
+											{Math.round(coverage.coverage * 100)}% keyword coverage
+										</span>
+									)}
+								</div>
+								{coverage && coverage.missing.length > 0 && (
+									<div className="flex flex-wrap gap-1.5">
+										{coverage.missing.slice(0, 12).map((keyword) => (
+											<span
+												key={keyword}
+												className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+											>
+												{keyword}
+											</span>
+										))}
+									</div>
+								)}
+							</>
+						)}
+					</div>
 
 					<div className="space-y-2">
 						<Label className="text-xs font-medium text-muted-foreground">

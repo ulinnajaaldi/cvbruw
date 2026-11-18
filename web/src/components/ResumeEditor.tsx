@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Plus, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Briefcase, Plus, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
@@ -60,6 +60,7 @@ export function ResumeEditor({
 	const [newSectionTitle, setNewSectionTitle] = useState("");
 	const [currentStep, setCurrentStep] = useState(0);
 	const [showAIPanel, setShowAIPanel] = useState(false);
+	const [tailorMode, setTailorMode] = useState(false);
 	const [aiItemContext, setAiItemContext] = useState<string | null>(null);
 
 	const stepperRef = useRef<HTMLDivElement>(null);
@@ -227,10 +228,28 @@ Improve the bullet points using the XYZ formula: "Accomplished [X] as measured b
 			</ScrollArea>
 
 			{/* AI button */}
-			<div className="shrink-0 px-1 py-1">
-				<Button variant="ghost" size="sm" onClick={() => setShowAIPanel(true)}>
+			<div className="shrink-0 px-1 py-1 flex items-center gap-1">
+				<Button
+					variant="ghost"
+					size="sm"
+					onClick={() => {
+						setTailorMode(false);
+						setShowAIPanel(true);
+					}}
+				>
 					<Sparkles className="size-3.5" />
 					AI Improve
+				</Button>
+				<Button
+					variant="ghost"
+					size="sm"
+					onClick={() => {
+						setTailorMode(true);
+						setShowAIPanel(true);
+					}}
+				>
+					<Briefcase className="size-3.5" />
+					Tailor to job
 				</Button>
 			</div>
 
@@ -342,9 +361,11 @@ Improve the bullet points using the XYZ formula: "Accomplished [X] as measured b
 					resumeData={data}
 					activeStep={activeStep}
 					initialContext={aiItemContext}
+					startInTailorMode={tailorMode}
 					onApplySuggestions={handleApplyAISuggestions}
 					onClose={() => {
 						setShowAIPanel(false);
+						setTailorMode(false);
 						setAiItemContext(null);
 					}}
 				/>
