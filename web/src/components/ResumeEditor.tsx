@@ -10,7 +10,8 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "#/components/ui/select";
-import type { AISuggestion } from "#/server/ai-generate";
+import type { AISuggestion } from "#/lib/ai-suggestions";
+import { type ApplyResult, applySuggestions } from "#/lib/apply-suggestions";
 import { moveItem, removeAt, updateAt } from "../lib/array-utils";
 import type { ResumeData, ResumeSection } from "../lib/types";
 import { AIPanel } from "./AIPanel";
@@ -153,64 +154,10 @@ Improve the bullet points using the XYZ formula: "Accomplished [X] as measured b
 	}
 
 	const handleApplyAISuggestions = useCallback(
-		(suggestions: AISuggestion[]) => {
-			let newData = { ...data };
-			for (const suggestion of suggestions) {
-				const sectionIdx = newData.sections.findIndex(
-					(s) => s.id === suggestion.sectionId,
-				);
-				if (sectionIdx === -1) continue;
-
-				const section = newData.sections[sectionIdx];
-				if (section.type === "timeline" && suggestion.itemId !== undefined) {
-					const item = section.items[suggestion.itemId];
-					if (!item) continue;
-
-					if (
-						suggestion.field === "highlights" &&
-						Array.isArray(item.highlights)
-					) {
-						const highlightIdx = item.highlights.indexOf(
-							suggestion.currentValue,
-						);
-						if (highlightIdx >= 0) {
-							const newItems = [...section.items];
-							const newItem = { ...item, highlights: [...item.highlights] };
-							newItem.highlights[highlightIdx] = suggestion.suggestedValue;
-							newItems[suggestion.itemId] = newItem;
-							newData = {
-								...newData,
-								sections: updateAt(newData.sections, sectionIdx, {
-									...section,
-									items: newItems,
-								}),
-							};
-						}
-					}
-				} else if (
-					section.type === "freeform" &&
-					suggestion.itemId !== undefined
-				) {
-					const item = section.items[suggestion.itemId];
-					if (!item) continue;
-
-					if (suggestion.field === "text") {
-						const newItems = [...section.items];
-						newItems[suggestion.itemId] = {
-							...item,
-							text: suggestion.suggestedValue,
-						};
-						newData = {
-							...newData,
-							sections: updateAt(newData.sections, sectionIdx, {
-								...section,
-								items: newItems,
-							}),
-						};
-					}
-				}
-			}
-			onChange(newData);
+		(suggestions: AISuggestion[]): ApplyResult => {
+			const result = applySuggestions(data, suggestions);
+			onChange(result.data);
+			return result;
 		},
 		[data, onChange],
 	);

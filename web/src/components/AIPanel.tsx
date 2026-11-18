@@ -1,14 +1,16 @@
 import { Check, Sparkles, X } from "lucide-react";
 import { useCallback, useState } from "react";
-import { getSkillById } from "#/lib/skills";
-import type { ResumeData } from "#/lib/types";
-import type { AISuggestion } from "#/server/ai-generate";
-import { generateAISuggestions } from "#/server/ai-generate";
 import { Alert, AlertTitle } from "#/components/ui/alert";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
 import { Label } from "#/components/ui/label";
 import { Spinner } from "#/components/ui/spinner";
+import { toastManager } from "#/components/ui/toast";
+import type { AISuggestion } from "#/lib/ai-suggestions";
+import type { ApplyResult } from "#/lib/apply-suggestions";
+import { getSkillById } from "#/lib/skills";
+import type { ResumeData } from "#/lib/types";
+import { generateAISuggestions } from "#/server/ai-generate";
 import { AISkillSelector } from "./AISkillSelector";
 import type { ActiveStep } from "./ResumeEditor";
 
@@ -16,7 +18,7 @@ interface AIPanelProps {
 	resumeData: ResumeData;
 	activeStep: ActiveStep;
 	initialContext?: string | null;
-	onApplySuggestions: (suggestions: AISuggestion[]) => void;
+	onApplySuggestions: (suggestions: AISuggestion[]) => ApplyResult;
 	onClose: () => void;
 }
 
@@ -149,9 +151,21 @@ export function AIPanel({
 
 	const handleApplyAll = useCallback(() => {
 		const accepted = suggestions.filter((s) => acceptedIds.has(s.id));
-		if (accepted.length > 0) {
-			onApplySuggestions(accepted);
-		}
+		if (accepted.length === 0) return;
+
+		const result = onApplySuggestions(accepted);
+		const skipped = result.skipped.length;
+		toastManager.add({
+			type: skipped > 0 ? "warning" : "success",
+			title:
+				skipped > 0
+					? `Applied ${result.applied}, skipped ${skipped}`
+					: `Applied ${result.applied} suggestion${result.applied === 1 ? "" : "s"}`,
+			description:
+				skipped > 0
+					? result.skipped.map((s) => s.reason).join("; ")
+					: undefined,
+		});
 		onClose();
 	}, [suggestions, acceptedIds, onApplySuggestions, onClose]);
 
@@ -219,6 +233,14 @@ export function AIPanel({
 									<CardContent className="p-3 space-y-2">
 										<div className="flex items-start justify-between gap-2">
 											<div className="flex-1 min-w-0">
+												<p className="text-xs font-medium text-muted-foreground mb-1">
+													{suggestion.sectionId
+														? `${suggestion.sectionId} · ${suggestion.field}`
+														: `basics · ${suggestion.field}`}
+													{suggestion.action === "append"
+														? " (new bullet)"
+														: ""}
+												</p>
 												<p className="text-xs text-muted-foreground mb-1">
 													{suggestion.reason}
 												</p>
