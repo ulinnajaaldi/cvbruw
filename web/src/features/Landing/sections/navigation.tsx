@@ -7,8 +7,8 @@ const Navigation = ({ hasResumes }: { hasResumes: boolean }) => {
 	const [mobileOpen, setMobileOpen] = useState(false);
 
 	return (
-		<nav className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-sm">
-			<div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
+		<nav className="sticky top-0 z-50 border-b border-border bg-background/80 px-4 backdrop-blur-sm">
+			<div className="mx-auto flex h-14 max-w-5xl items-center justify-between">
 				<Link to="/" className="text-lg font-bold tracking-tight">
 					CVBRUW
 				</Link>
@@ -45,7 +45,7 @@ const Navigation = ({ hasResumes }: { hasResumes: boolean }) => {
 			</div>
 
 			{mobileOpen && (
-				<div className="border-t border-border bg-background px-4 pb-4 pt-2 md:hidden">
+				<div className="border-t border-border bg-background pb-4 pt-2 md:hidden">
 					<div className="flex flex-col gap-1">
 						<button
 							type="button"

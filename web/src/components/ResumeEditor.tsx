@@ -1,4 +1,11 @@
-import { ArrowLeft, ArrowRight, Briefcase, Plus, Sparkles } from "lucide-react";
+import {
+	ArrowLeft,
+	ArrowRight,
+	Briefcase,
+	KeyRound,
+	Plus,
+	Sparkles,
+} from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
@@ -274,21 +281,28 @@ Improve the bullet points using the XYZ formula: "Accomplished [X] as measured b
 					<Briefcase className="size-3.5" />
 					Tailor to job
 				</Button>
-				<button
-					type="button"
+				<Button
+					variant={hasAiKey ? "ghost" : "outline"}
+					size="sm"
 					onClick={onOpenAiSettings}
 					title={
 						hasAiKey
 							? "AI provider and key configured"
 							: "Add an API key to enable AI features"
 					}
-					className="ml-auto inline-flex items-center gap-1.5 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+					className={
+						hasAiKey
+							? "ml-auto text-muted-foreground"
+							: "ml-auto border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200 dark:hover:bg-amber-950/50"
+					}
 				>
-					<span
-						className={`size-1.5 rounded-full ${hasAiKey ? "bg-emerald-500" : "bg-amber-500"}`}
-					/>
+					{hasAiKey ? (
+						<span className="size-1.5 rounded-full bg-emerald-500" />
+					) : (
+						<KeyRound className="size-3.5" />
+					)}
 					{hasAiKey ? "AI key ready" : "Add AI key"}
-				</button>
+				</Button>
 			</div>
 
 			{/* Step content */}

@@ -59,7 +59,7 @@ const s = StyleSheet.create({
 	},
 	summary: {
 		fontSize: 10.5,
-		textAlign: "justify",
+		textAlign: "left",
 		lineHeight: 1.22,
 	},
 	section: {
@@ -122,7 +122,13 @@ function ContactLine({ basics }: { basics: ResumeData["basics"] }) {
 	}
 
 	return (
-		<View style={{ flexDirection: "row", justifyContent: "center", flexWrap: "wrap" }}>
+		<View
+			style={{
+				flexDirection: "row",
+				justifyContent: "center",
+				flexWrap: "wrap",
+			}}
+		>
 			{parts.map((part, i) => (
 				<View key={i} style={s.contactPart}>
 					{i > 0 && <Text style={s.separator}>|</Text>}

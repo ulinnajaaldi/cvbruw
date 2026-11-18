@@ -2,6 +2,11 @@ import type React from "react";
 
 const FAQS = [
 	{
+		question: "Where is my resume stored?",
+		answer:
+			"In your browser's IndexedDB. There is no account and no copy in a database. Content leaves only when you export a PDF or run an AI request.",
+	},
+	{
 		question: "Which AI providers are supported?",
 		answer:
 			"OpenAI, Anthropic Claude, or any OpenAI-compatible endpoint. You bring your own key. It stays in this browser and is sent with each request through our stateless server; we do not keep it.",
@@ -15,11 +20,6 @@ const FAQS = [
 		question: "What makes it ATS-friendly?",
 		answer:
 			"One column, standard section headers, selectable text, and no tables or icons. The built-in ATS check flags missing dates, weak structure, page length, and other parser risks before you export.",
-	},
-	{
-		question: "Where is my resume stored?",
-		answer:
-			"In your browser's IndexedDB. There is no account and no copy in a database. Content leaves only when you export a PDF or run an AI request.",
 	},
 ];
 
