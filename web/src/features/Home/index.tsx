@@ -23,6 +23,7 @@ import {
 } from "#/components/ui/dialog";
 import { toastManager } from "#/components/ui/toast";
 import { loadSettings } from "#/features/Landing/utils";
+import { useUndoableState } from "#/hooks/use-undoable-state";
 import { runAtsChecks } from "#/lib/ats-check";
 import type { ChangeSet } from "#/lib/changes";
 import { computeChanges } from "#/lib/changes";
@@ -54,7 +55,15 @@ const HomeFeature = () => {
 	const { resumeId } = useSearch({ from: EditorRoute.fullPath });
 	const navigate = useNavigate({ from: EditorRoute.fullPath });
 
-	const [data, setData] = useState<ResumeData>(sampleData as ResumeData);
+	const {
+		state: data,
+		set: setData,
+		undo,
+		redo,
+		reset,
+		canUndo,
+		canRedo,
+	} = useUndoableState<ResumeData>(sampleData as ResumeData);
 	const [baselineData, setBaselineData] = useState<ResumeData | null>(null);
 	const [loaded, setLoaded] = useState(false);
 	const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
@@ -100,7 +109,7 @@ const HomeFeature = () => {
 				if (!cancelled && resume) loadedData = resume.data;
 			}
 			if (!cancelled && loadedData) {
-				setData(loadedData);
+				reset(loadedData);
 				setBaselineData(structuredClone(loadedData));
 			}
 			if (!cancelled) setLoaded(true);
@@ -109,7 +118,33 @@ const HomeFeature = () => {
 		return () => {
 			cancelled = true;
 		};
-	}, [resumeId]);
+	}, [resumeId, reset]);
+
+	useEffect(() => {
+		function onKeyDown(e: KeyboardEvent) {
+			const mod = e.metaKey || e.ctrlKey;
+			if (!mod || e.altKey) return;
+			const target = e.target as HTMLElement | null;
+			const editable =
+				target &&
+				(target.tagName === "INPUT" ||
+					target.tagName === "TEXTAREA" ||
+					target.tagName === "SELECT" ||
+					target.isContentEditable);
+			if (editable) return;
+
+			const key = e.key.toLowerCase();
+			if (key === "z" && !e.shiftKey) {
+				e.preventDefault();
+				undo();
+			} else if ((key === "z" && e.shiftKey) || key === "y") {
+				e.preventDefault();
+				redo();
+			}
+		}
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, [undo, redo]);
 
 	useEffect(() => {
 		if (!loaded) return;
@@ -222,28 +257,30 @@ const HomeFeature = () => {
 
 	async function handleNewBlank() {
 		setShowNewDialog(false);
-		const saved = await saveResume(emptyResumeData(), "Blank Resume");
+		const blank = emptyResumeData();
+		reset(blank);
+		const saved = await saveResume(blank, "Blank Resume");
 		toastManager.add({
 			type: "success",
 			title: "Blank resume created",
 			description: "Start filling in your details.",
 		});
 		navigate({ to: "/editor", search: { resumeId: saved.id } });
-		setData(emptyResumeData());
-		setBaselineData(structuredClone(emptyResumeData()));
+		setBaselineData(structuredClone(blank));
 	}
 
 	async function handleNewSample() {
 		setShowNewDialog(false);
-		const saved = await saveResume(sampleData as ResumeData, "Sample Resume");
+		const sample = sampleData as ResumeData;
+		reset(sample);
+		const saved = await saveResume(sample, "Sample Resume");
 		toastManager.add({
 			type: "success",
 			title: "Sample resume created",
 			description: "Pre-filled with example data. Edit to make it yours.",
 		});
 		navigate({ to: "/editor", search: { resumeId: saved.id } });
-		setData(sampleData as ResumeData);
-		setBaselineData(structuredClone(sampleData as ResumeData));
+		setBaselineData(structuredClone(sample));
 	}
 
 	function handleNewUploadClick() {
@@ -319,11 +356,11 @@ const HomeFeature = () => {
 				description: "Your resume has been extracted and saved.",
 			});
 			navigate({ to: "/editor", search: { resumeId: saved.id } });
-			setData(result.data);
+			reset(result.data);
 			setBaselineData(structuredClone(result.data));
 			setUploadPhase("idle");
 		},
-		[navigate],
+		[navigate, reset],
 	);
 
 	const handleImportJsonSelected = useCallback(
@@ -361,7 +398,7 @@ const HomeFeature = () => {
 				result.data.basics.name || "Imported Resume",
 			);
 			navigate({ to: "/editor", search: { resumeId: saved.id } });
-			setData(result.data);
+			reset(result.data);
 			setBaselineData(structuredClone(result.data));
 			setJsonImportError(null);
 			toastManager.add({
@@ -370,7 +407,7 @@ const HomeFeature = () => {
 				description: "A new resume was created from this JSON file.",
 			});
 		},
-		[navigate],
+		[navigate, reset],
 	);
 
 	function handleMarkReviewed() {
@@ -388,6 +425,10 @@ const HomeFeature = () => {
 				onMarkReviewed={handleMarkReviewed}
 				onDownload={handleDownload}
 				onCheckReadiness={() => setShowReadiness(true)}
+				onUndo={undo}
+				onRedo={redo}
+				canUndo={canUndo}
+				canRedo={canRedo}
 				atsErrorCount={errorCount}
 				downloading={downloading}
 				onExportJson={handleExportJson}

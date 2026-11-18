@@ -6,8 +6,10 @@ import {
 	Layers,
 	MoreHorizontal,
 	Plus,
+	Redo2,
 	ShieldCheck,
 	Trash2,
+	Undo2,
 	Upload,
 } from "lucide-react";
 import { Button } from "#/components/ui/button";
@@ -27,6 +29,10 @@ interface HeaderProps {
 	onExportJson: () => void;
 	onImportJson: () => void;
 	onCheckReadiness: () => void;
+	onUndo: () => void;
+	onRedo: () => void;
+	canUndo: boolean;
+	canRedo: boolean;
 	atsErrorCount: number;
 	downloading: boolean;
 }
@@ -42,6 +48,10 @@ export function Header({
 	onExportJson,
 	onImportJson,
 	onCheckReadiness,
+	onUndo,
+	onRedo,
+	canUndo,
+	canRedo,
 	atsErrorCount,
 	downloading,
 }: HeaderProps) {
@@ -148,6 +158,14 @@ export function Header({
 								Mark reviewed
 							</MenuItem>
 						)}
+						<MenuItem onClick={onUndo} disabled={!canUndo}>
+							<Undo2 className="size-4 mr-2" />
+							Undo
+						</MenuItem>
+						<MenuItem onClick={onRedo} disabled={!canRedo}>
+							<Redo2 className="size-4 mr-2" />
+							Redo
+						</MenuItem>
 						<MenuItem onClick={onDeleteClick} className="text-destructive">
 							<Trash2 className="size-4 mr-2" />
 							Delete
