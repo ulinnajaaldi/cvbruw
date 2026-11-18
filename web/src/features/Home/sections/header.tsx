@@ -6,6 +6,7 @@ import {
 	Layers,
 	MoreHorizontal,
 	Plus,
+	ShieldCheck,
 	Trash2,
 	Upload,
 } from "lucide-react";
@@ -25,6 +26,8 @@ interface HeaderProps {
 	onDownload: () => void;
 	onExportJson: () => void;
 	onImportJson: () => void;
+	onCheckReadiness: () => void;
+	atsErrorCount: number;
 	downloading: boolean;
 }
 
@@ -38,6 +41,8 @@ export function Header({
 	onDownload,
 	onExportJson,
 	onImportJson,
+	onCheckReadiness,
+	atsErrorCount,
 	downloading,
 }: HeaderProps) {
 	const navigate = useNavigate();
@@ -121,6 +126,10 @@ export function Header({
 						<MoreHorizontal className="size-4" />
 					</MenuTrigger>
 					<MenuPopup align="end">
+						<MenuItem onClick={onCheckReadiness}>
+							<ShieldCheck className="size-4 mr-2" />
+							Check readiness{atsErrorCount > 0 ? ` (${atsErrorCount})` : ""}
+						</MenuItem>
 						<MenuItem onClick={onNewResume}>
 							<Plus className="size-4 mr-2" />
 							New resume

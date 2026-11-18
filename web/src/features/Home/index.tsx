@@ -23,6 +23,7 @@ import {
 } from "#/components/ui/dialog";
 import { toastManager } from "#/components/ui/toast";
 import { loadSettings } from "#/features/Landing/utils";
+import { runAtsChecks } from "#/lib/ats-check";
 import type { ChangeSet } from "#/lib/changes";
 import { computeChanges } from "#/lib/changes";
 import type { SavedResume } from "#/lib/db";
@@ -46,6 +47,7 @@ import { Route as EditorRoute } from "#/routes/editor";
 import { extractResumeData } from "#/server/extract-resume";
 import { generatePdf } from "#/server/generate-pdf";
 import { EditorPane, Header } from "./sections";
+import { ReadinessDialog } from "./sections/readiness-dialog";
 import type { SaveStatus } from "./types";
 
 const HomeFeature = () => {
@@ -58,6 +60,7 @@ const HomeFeature = () => {
 	const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
 	const [downloading, setDownloading] = useState(false);
 	const [downloadError, setDownloadError] = useState<string | null>(null);
+	const [showReadiness, setShowReadiness] = useState(false);
 	const [jsonImportError, setJsonImportError] = useState<string | null>(null);
 	const [resumes, setResumes] = useState<SavedResume[]>([]);
 	const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -74,6 +77,12 @@ const HomeFeature = () => {
 		if (!baselineData) return { paths: new Set(), hasChanges: false };
 		return computeChanges(baselineData, data);
 	}, [baselineData, data]);
+
+	const atsIssues = useMemo(() => runAtsChecks(data), [data]);
+	const errorCount = useMemo(
+		() => atsIssues.filter((i) => i.severity === "error").length,
+		[atsIssues],
+	);
 
 	useEffect(() => {
 		listResumes().then(setResumes);
@@ -123,7 +132,7 @@ const HomeFeature = () => {
 		};
 	}, [data, loaded, resumeId, navigate]);
 
-	async function handleDownload() {
+	async function downloadResume() {
 		setDownloading(true);
 		setDownloadError(null);
 		try {
@@ -157,6 +166,14 @@ const HomeFeature = () => {
 		} finally {
 			setDownloading(false);
 		}
+	}
+
+	function handleDownload() {
+		if (errorCount > 0) {
+			setShowReadiness(true);
+			return;
+		}
+		downloadResume();
 	}
 
 	function handleExportJson() {
@@ -370,6 +387,8 @@ const HomeFeature = () => {
 				onDeleteClick={() => setShowDeleteDialog(true)}
 				onMarkReviewed={handleMarkReviewed}
 				onDownload={handleDownload}
+				onCheckReadiness={() => setShowReadiness(true)}
+				atsErrorCount={errorCount}
 				downloading={downloading}
 				onExportJson={handleExportJson}
 				onImportJson={() => jsonFileInputRef.current?.click()}
@@ -496,6 +515,13 @@ const HomeFeature = () => {
 					</DialogFooter>
 				</DialogPopup>
 			</Dialog>
+
+			<ReadinessDialog
+				open={showReadiness}
+				onOpenChange={setShowReadiness}
+				issues={atsIssues}
+				onDownload={downloadResume}
+			/>
 
 			<input
 				ref={newFileInputRef}
