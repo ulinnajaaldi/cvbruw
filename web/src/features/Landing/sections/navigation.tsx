@@ -21,6 +21,12 @@ const Navigation = ({ hasResumes }: { hasResumes: boolean }) => {
 						How it works
 					</a>
 					<a
+						href="#mcp"
+						className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+					>
+						MCP
+					</a>
+					<a
 						href="#privacy"
 						className="text-sm text-muted-foreground transition-colors hover:text-foreground"
 					>
@@ -58,6 +64,18 @@ const Navigation = ({ hasResumes }: { hasResumes: boolean }) => {
 							}}
 						>
 							How it works
+						</button>
+						<button
+							type="button"
+							className="rounded-lg px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+							onClick={() => {
+								setMobileOpen(false);
+								document
+									.getElementById("mcp")
+									?.scrollIntoView({ behavior: "smooth" });
+							}}
+						>
+							MCP
 						</button>
 						<button
 							type="button"

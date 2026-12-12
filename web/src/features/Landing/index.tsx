@@ -18,6 +18,7 @@ import {
 	Footer,
 	HeroSection,
 	HowItWorksSection,
+	McpSection,
 	Navigation,
 	PrivacySection,
 	SkillsShowcaseSection,
@@ -213,6 +214,7 @@ export default function LandingFeature() {
 				/>
 				<HowItWorksSection />
 				<SkillsShowcaseSection onSelectMode={handleSelectMode} />
+				<McpSection />
 				<PrivacySection />
 				<FaqSection />
 				<CTASection

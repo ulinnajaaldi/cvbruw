@@ -8,6 +8,7 @@ import {
 	KeyRound,
 	Layers,
 	MoreHorizontal,
+	Plug,
 	Plus,
 	Redo2,
 	ShieldCheck,
@@ -235,6 +236,15 @@ export function Header({
 							<MenuItem onClick={onOpenAiSettings}>
 								<KeyRound className="mr-2 size-4" />
 								AI provider settings
+							</MenuItem>
+							<MenuItem
+								onClick={() =>
+									window.open("/#mcp", "_blank", "noopener,noreferrer")
+								}
+								title="Open the MCP setup on the landing page in a new tab."
+							>
+								<Plug className="mr-2 size-4" />
+								Connect an AI agent (MCP)
 							</MenuItem>
 						</MenuGroup>
 						<MenuSeparator />

@@ -11,6 +11,17 @@ const Footer: React.FC = () => {
 				<p className="text-xs text-muted-foreground">&copy; 2026 CVBRUW</p>
 
 				<nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+					<a href="#mcp" className={footerLink}>
+						MCP server
+					</a>
+					<a
+						href="/llms.txt"
+						target="_blank"
+						rel="noopener noreferrer"
+						className={footerLink}
+					>
+						llms.txt
+					</a>
 					<a href="#privacy" className={footerLink}>
 						Privacy
 					</a>

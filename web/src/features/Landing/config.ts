@@ -2,15 +2,72 @@ import {
 	Briefcase,
 	Code,
 	Download,
+	FileDown,
 	FileText,
+	ListTree,
+	type LucideIcon,
+	PenLine,
 	Server,
 	ShieldCheck,
+	Target,
 } from "lucide-react";
 import type { ProviderPreset } from "./types";
 
 export const SETTINGS_KEY = "cvbruw-llm-settings";
 
 export const REPO_URL = "https://github.com/ulinnajaaldi/cvbruw";
+
+export const MCP_DOCS_URL = `${REPO_URL}/blob/main/docs/mcp.md`;
+
+/** Shown before hydration; the client swaps in the current origin. */
+export const MCP_FALLBACK_ORIGIN = "https://cvbrew.potaru.tech";
+export const MCP_LOCAL_COMMAND = "bun run mcp";
+
+export const MCP_CLIENTS = [
+	"Claude Code",
+	"Claude Desktop",
+	"Cursor",
+	"VS Code",
+];
+
+export interface McpCapability {
+	icon: LucideIcon;
+	title: string;
+	description: string;
+}
+
+export const MCP_CAPABILITIES: McpCapability[] = [
+	{
+		icon: PenLine,
+		title: "Draft and rewrite bullets",
+		description:
+			"Turn rough notes or a job description into quantified, one-line achievements.",
+	},
+	{
+		icon: ListTree,
+		title: "Edit the structure",
+		description:
+			"Add sections, reorder entries, hide sections. Every tool returns the whole document.",
+	},
+	{
+		icon: ShieldCheck,
+		title: "Run the ATS check",
+		description:
+			"The same deterministic checks the editor runs, returned as fixable issues.",
+	},
+	{
+		icon: Target,
+		title: "Match a job description",
+		description:
+			"Keyword coverage against a posting, so the agent sees the evidence gaps.",
+	},
+	{
+		icon: FileDown,
+		title: "Export or hand off",
+		description:
+			"Render the PDF, or return a link that opens the resume in this editor.",
+	},
+];
 
 export const PROVIDERS: ProviderPreset[] = [
 	{

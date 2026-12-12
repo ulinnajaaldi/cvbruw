@@ -21,6 +21,11 @@ const FAQS = [
 		answer:
 			"One column, standard section headers, selectable text, and no tables or icons. The built-in ATS check flags missing dates, weak structure, page length, and other parser risks before you export.",
 	},
+	{
+		question: "Can my own AI agent work on the resume?",
+		answer:
+			"Yes. CVBRUW exposes a Model Context Protocol server at /mcp, plus a local stdio server for Claude Desktop, Cursor or VS Code. The agent can create, edit, ATS-check, export and open the resume in this editor. It is stateless: each call carries the resume JSON and nothing is stored server-side.",
+	},
 ];
 
 const FaqSection: React.FC = () => {
