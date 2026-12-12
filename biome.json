@@ -13,6 +13,7 @@
 			"!!packages/generator/scripts",
 			"!!graphify-out",
 			"!!packages/generator/dist",
+			"!!web/public/schema.json",
 			"!!web/src/routeTree.gen.ts",
 			"!!web/src/styles.css",
 			"!!bun.lock",

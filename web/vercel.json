@@ -1,12 +1,12 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "vite build",
-  "installCommand": "bun install",
-  "outputDirectory": "dist/client",
-  "rewrites": [
-    {
-      "source": "/((?!assets|fonts|favicon\\.ico|logo|manifest|robots).*)",
-      "destination": "/api/server"
-    }
-  ]
+	"$schema": "https://openapi.vercel.sh/vercel.json",
+	"buildCommand": "vite build",
+	"installCommand": "bun install",
+	"outputDirectory": "dist/client",
+	"rewrites": [
+		{
+			"source": "/((?!assets|fonts|favicon\\.ico|logo|manifest|robots|llms\\.txt|llms-full\\.txt|schema\\.json).*)",
+			"destination": "/api/server"
+		}
+	]
 }

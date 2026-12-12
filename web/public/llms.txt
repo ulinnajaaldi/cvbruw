@@ -1,0 +1,149 @@
+# cvbruw
+
+> cvbruw is an ATS-friendly resume generator. One JSON resume document in, one
+> single-column PDF out, with deterministic ATS readiness checks and lexical
+> job-keyword matching on the same document. No accounts, no server storage:
+> the document is the state.
+
+This file is the no-MCP path for agents: the resume contract, authoring rules
+and import hand-off. If you speak MCP, /mcp on this origin exposes the same
+surface as tool calls. Docs: https://github.com/ulinnajaaldi/cvbruw/blob/main/docs/mcp.md
+
+Paths below are relative to the origin serving this file (the deployed app).
+The full JSON Schema is at /schema.json, generated from web/src/mcp/schema.ts
+by `cd web && bun run mcp:schema` (a drift test keeps it current).
+
+## Resume document
+
+```json
+{
+	"basics": {
+		"name": "Jane Doe",
+		"phone": "+1-555-010-2030",
+		"email": "jane@example.com",
+		"links": [{ "label": "github.com/janedoe", "url": "https://github.com/janedoe" }],
+		"location": "Portland, OR",
+		"title": "Senior Frontend Engineer",
+		"summary": "Frontend engineer with 7 years building performance-critical web apps."
+	},
+	"sections": [
+		{
+			"id": "work",
+			"title": "Work Experience",
+			"type": "timeline",
+			"enabled": true,
+			"items": [{
+				"organization": "Acme Corp",
+				"location": "Remote",
+				"dateStart": "Jan 2021",
+				"dateEnd": "Present",
+				"role": "Staff Frontend Engineer",
+				"highlights": ["One achievement per string."]
+			}]
+		},
+		{
+			"id": "other",
+			"title": "Other",
+			"type": "freeform",
+			"enabled": true,
+			"items": [{ "label": "Technical Skills", "text": "TypeScript, React, Vite" }]
+		}
+	]
+}
+```
+
+Field rules:
+
+- All leaf values are strings; dates are free text ("Jan 2023", "Present").
+- Array order is render order; newest first by convention.
+- `type: "timeline"` items are entries with organization, location?, dateStart,
+  dateEnd, role, highlights[]. `type: "freeform"` items are label/text pairs.
+- `title` in basics and `location` on a timeline item are optional.
+- `enabled: false` hides a section from the preview and PDF without deleting
+  it; a missing `enabled` counts as visible (legacy files keep working).
+- Section ids are unique. Normalization suffixes duplicate ids, drops unknown
+  section types, and turns missing strings into "".
+- The PDF is single-column and has no layout fields. Do not encode layout in
+  the text.
+
+## Authoring rules for ATS
+
+- Single column only: no tables, columns, icons, photos, skill bars, or
+  multi-column text tricks.
+- Standard section headers only: Work Experience, Experience, Education,
+  Education & Training, Skills, Projects, Awards, Certifications, Summary,
+  Other. Custom headers are flagged.
+- Every bullet follows the Google XYZ formula: "Accomplished [X] as measured
+  by [Y] by doing [Z]" - action verb, what you did, the technology, the
+  quantified result. One achievement per highlights string.
+- Quantify honestly; never invent employers, dates, or metrics.
+- Summary: 2-3 sentences. Over 600 characters is flagged.
+- Keep bullets to one line; over 240 characters is flagged.
+- Every timeline entry needs organization, role, both dates and at least one
+  bullet. Empty visible sections and duplicate section titles are flagged.
+- At least one section must be visible. Name and email are required, and the
+  email must look like an address.
+- Length: 1 page under 8 years of experience, 2 pages maximum.
+
+## Deterministic checks the app runs
+
+No score, no AI, offline. Errors: missing name, missing email, no sections,
+all sections hidden. Warnings: missing phone, missing or long summary,
+malformed email, empty visible section, duplicate section titles, missing
+organization/role/dates/bullets on an entry, over-long bullet. Info: missing
+location, non-standard section header.
+
+## MCP endpoint
+
+POST /mcp - Streamable HTTP, stateless, no auth; GET for the optional event
+stream, DELETE for clients that close sessions. JSON-RPC 2.0; initialize
+handshake first. 18 tools:
+
+cvbruw_info              server/app metadata, endpoints, resources, privacy note
+resume_create            blank resume (name?, title?)
+resume_get_outline       compact outline of a document (cheap read)
+resume_validate          normalize foreign/legacy JSON, report warnings
+resume_update_basics     patch basics (name/phone/email/location/title/summary/links)
+resume_add_section       add a timeline or freeform section
+resume_update_section    rename or show/hide a section
+resume_remove_section    delete a section
+resume_move_section      reorder sections (sectionId, position)
+resume_add_item          add an entry to a section
+resume_update_item       patch one entry (highlights replaces the bullet list)
+resume_remove_item       delete one entry
+resume_move_item         reorder entries (sectionId, from, to)
+resume_apply_operations  batch operations, in order, atomic
+resume_ats_check         deterministic ATS readiness issues
+resume_job_match         lexical keyword coverage vs a job description
+resume_export_pdf        single-column PDF, returned as a base64 resource block
+                         (outputPath writes a file on the local stdio server only)
+resume_share_link        editor URL for the document
+
+Tools take the full resume document in and return compact JSON containing the
+updated document (`{ok, summary, resume}` for mutations, `{ok, resume, next}`
+for resume_create), so the document is the state.
+
+Resources: cvbruw://schema, cvbruw://authoring-guide, cvbruw://ats-rules,
+cvbruw://sample-resume, cvbruw://skills, cvbruw://skills/{id} (ids:
+frontend-resume-refactor, backend-fullstack-resume-refactor), cvbruw://app.
+
+Prompts: write-resume (name?, targetRole?, background?), improve-resume
+(resume), tailor-to-job (resume, jobDescription), ats-review (resume).
+
+## Handing a resume back to the editor
+
+Open: /import#resume=<base64url of the UTF-8 JSON document>
+
+Base64url alphabet (A-Z a-z 0-9 - _) with no "=" padding. The payload is the
+whole document. The fragment is never sent to the server: the browser decodes
+it, saves the resume to local IndexedDB and opens /editor. Import links grow
+with the document, so very large resumes can hit browser URL limits.
+
+## Privacy
+
+No server-side storage: the editor keeps resumes in the browser (IndexedDB),
+the MCP server returns documents to the caller, and PDFs render on demand.
+Import links carry the document in the URL fragment, which browsers do not
+transmit; treat a share link like the resume itself.
+
+Repository: https://github.com/ulinnajaaldi/cvbruw

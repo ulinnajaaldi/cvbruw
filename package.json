@@ -12,6 +12,7 @@
 		"build": "bun run --filter cvbruw-web build",
 		"preview": "bun run --filter cvbruw-web preview",
 		"generate": "bun run --filter @cvbruw/generator generate",
+		"mcp": "cd web && bun src/mcp/stdio.ts",
 		"format": "biome format",
 		"lint": "biome lint",
 		"check": "biome check",

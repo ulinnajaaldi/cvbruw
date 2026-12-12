@@ -197,6 +197,16 @@ Loaders simplify your data fetching logic dramatically. Check out more informati
 
 Files prefixed with `demo` can be safely deleted. They are there to provide a starting point for you to play around with the features you've installed.
 
+# MCP Server
+
+The app also ships a stateless MCP server over the same resume JSON contract (`src/mcp/`) so agents can create, edit, ATS-check, export and share resumes. Run it from this directory:
+
+```bash
+bun src/mcp/stdio.ts
+```
+
+(The repo root wraps the same command as `bun run mcp`.) Set `CVBRUW_WEB_ORIGIN` (default `http://localhost:3000`) to choose the origin used in share links; the deployed app serves the same surface at `/mcp`. Client setup and the tool reference are in [docs/mcp.md](../docs/mcp.md).
+
 # Learn More
 
 You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).

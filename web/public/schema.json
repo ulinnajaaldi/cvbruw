@@ -1,0 +1,209 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://cvbrew.potaru.tech/schema.json",
+	"title": "cvbruw resume",
+	"description": "A complete cvbruw resume document: header basics plus an ordered list of timeline and freeform sections.",
+	"type": "object",
+	"properties": {
+		"basics": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string",
+					"description": "Full name of the candidate, e.g. \"Jane Doe\". Use \"\" while the name is still unknown - never null."
+				},
+				"phone": {
+					"type": "string",
+					"description": "Phone number as free text, e.g. \"+1-555-019-8372\" or \"+62 812 0000 0000\". Use \"\" when unknown - never null."
+				},
+				"email": {
+					"type": "string",
+					"description": "Email address, e.g. \"jane@example.com\". Use \"\" when unknown - never null."
+				},
+				"links": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"label": {
+								"type": "string",
+								"description": "Readable text for the link, e.g. \"linkedin.com/in/janedoe\" or \"github.com/janedoe\". The PDF prints this text, not the URL."
+							},
+							"url": {
+								"type": "string",
+								"description": "Full URL including the scheme, e.g. \"https://linkedin.com/in/janedoe\". Used by the editor when the link is opened; text without a scheme is accepted but not clickable."
+							}
+						},
+						"required": [
+							"label",
+							"url"
+						],
+						"additionalProperties": false
+					},
+					"description": "Profile links (LinkedIn, GitHub, portfolio). Display order is preserved; [] when there are none."
+				},
+				"location": {
+					"type": "string",
+					"description": "City, region and country as free text, e.g. \"Berlin, Germany\" or \"Remote\". Use \"\" when unknown - never null."
+				},
+				"title": {
+					"description": "Optional headline under the name, e.g. \"Senior Frontend Engineer\". Omit the field entirely when unused; the PDF template does not print it yet.",
+					"type": "string"
+				},
+				"summary": {
+					"type": "string",
+					"description": "Professional summary in plain text, usually 2-5 sentences: seniority, domain and 1-2 quantified strengths. Use \"\" when the candidate has no summary yet."
+				}
+			},
+			"required": [
+				"name",
+				"phone",
+				"email",
+				"links",
+				"location",
+				"summary"
+			],
+			"additionalProperties": false,
+			"description": "Header block: name, contact details, links and the optional headline and summary."
+		},
+		"sections": {
+			"type": "array",
+			"items": {
+				"oneOf": [
+					{
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string",
+								"description": "Stable identifier used by every section-level tool, e.g. \"work\". Lowercase slug, unique inside the document."
+							},
+							"title": {
+								"type": "string",
+								"description": "Heading printed on the resume, e.g. \"Work Experience\"."
+							},
+							"type": {
+								"type": "string",
+								"const": "timeline",
+								"description": "Section kind. \"timeline\" sections hold dated entries with organization/role/dates/highlights."
+							},
+							"enabled": {
+								"type": "boolean",
+								"description": "false hides the section from the preview and the PDF while keeping its data; true shows it."
+							},
+							"items": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"organization": {
+											"type": "string",
+											"description": "Employer, school or project name, e.g. \"Acme Corp\" or \"University of Technology\"."
+										},
+										"location": {
+											"description": "Optional place for this entry, e.g. \"Remote\" or \"Austin, TX\". Omit it when unknown.",
+											"type": "string"
+										},
+										"dateStart": {
+											"type": "string",
+											"description": "Start date as ISO-ish free text, e.g. \"Jan 2023\" or \"2023-01\". Required even for short entries."
+										},
+										"dateEnd": {
+											"type": "string",
+											"description": "End date as ISO-ish free text, e.g. \"Dec 2024\" or \"2024-12\"; use \"Present\" for a current role."
+										},
+										"role": {
+											"type": "string",
+											"description": "Job title, degree or role, e.g. \"Lead Mobile Engineer\" or \"BSc Computer Science\"."
+										},
+										"highlights": {
+											"type": "array",
+											"items": {
+												"type": "string"
+											},
+											"description": "Achievement bullets, one achievement per string. Prefer quantified outcomes (\"Cut crash rate from 5% to 0.2%\") over duty descriptions. [] while nothing is known yet."
+										}
+									},
+									"required": [
+										"organization",
+										"dateStart",
+										"dateEnd",
+										"role",
+										"highlights"
+									],
+									"additionalProperties": false
+								},
+								"description": "Dated entries in display order (usually newest first). [] is allowed."
+							}
+						},
+						"required": [
+							"id",
+							"title",
+							"type",
+							"enabled",
+							"items"
+						],
+						"additionalProperties": false
+					},
+					{
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string",
+								"description": "Stable identifier used by every section-level tool, e.g. \"skills\". Lowercase slug, unique inside the document."
+							},
+							"title": {
+								"type": "string",
+								"description": "Heading printed on the resume, e.g. \"Skills\" or \"Awards\"."
+							},
+							"type": {
+								"type": "string",
+								"const": "freeform",
+								"description": "Section kind. \"freeform\" sections hold label/text entries such as skills lists or awards."
+							},
+							"enabled": {
+								"type": "boolean",
+								"description": "false hides the section from the preview and the PDF while keeping its data; true shows it."
+							},
+							"items": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string",
+											"description": "Short label for the entry, e.g. \"Technical Skills\", \"Languages\" or \"Awards\"."
+										},
+										"text": {
+											"type": "string",
+											"description": "Body of the entry, e.g. a comma-separated skills list or 1-2 sentences of prose."
+										}
+									},
+									"required": [
+										"label",
+										"text"
+									],
+									"additionalProperties": false
+								},
+								"description": "Label/text entries in display order. [] is allowed."
+							}
+						},
+						"required": [
+							"id",
+							"title",
+							"type",
+							"enabled",
+							"items"
+						],
+						"additionalProperties": false
+					}
+				]
+			},
+			"description": "Ordered resume sections; the order here is the printed order. Only sections with enabled=true are rendered. [] is valid JSON but a resume without sections is not useful."
+		}
+	},
+	"required": [
+		"basics",
+		"sections"
+	],
+	"additionalProperties": false
+}

@@ -1,0 +1,11 @@
+{
+	"mcpServers": {
+		"cvbruw": {
+			"command": "bun",
+			"args": ["run", "mcp"],
+			"env": {
+				"CVBRUW_WEB_ORIGIN": "https://cvbrew.potaru.tech"
+			}
+		}
+	}
+}

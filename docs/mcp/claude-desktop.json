@@ -1,0 +1,11 @@
+{
+	"mcpServers": {
+		"cvbruw": {
+			"command": "bun",
+			"args": ["/absolute/path/to/cvbruw/web/src/mcp/stdio.ts"],
+			"env": {
+				"CVBRUW_WEB_ORIGIN": "http://localhost:3000"
+			}
+		}
+	}
+}
