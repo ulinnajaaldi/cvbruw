@@ -81,10 +81,11 @@ const McpSection: React.FC = () => {
 						Let your own agent write the resume
 					</h2>
 					<p className="mx-auto mt-3 max-w-2xl text-pretty text-muted-foreground">
-						CVBRUW ships a Model Context Protocol server. Point Claude Code,
-						Claude Desktop, Cursor or VS Code at it and the agent drafts, edits,
-						runs the ATS check and exports the same resume JSON you edit here —
-						no account, no CVBRUW key, nothing stored server-side.
+						CVBRUW runs an MCP server in the cloud at this site. Point Claude
+						Code, Claude Desktop, Cursor or VS Code at the endpoint below and
+						the agent drafts, edits, runs the ATS check and exports the same
+						resume JSON you edit here — no local setup, no account, no CVBRUW
+						key, nothing stored server-side.
 					</p>
 				</div>
 
@@ -94,11 +95,11 @@ const McpSection: React.FC = () => {
 							<div>
 								<p className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-blue-600">
 									<Globe className="size-3.5" aria-hidden="true" />
-									Remote endpoint
+									Cloud endpoint
 								</p>
 								<p className="text-xs text-muted-foreground">
-									Streamable HTTP, stateless. Every call carries the resume
-									document.
+									Hosted with the deployed app. Streamable HTTP and stateless,
+									so there is nothing to install.
 								</p>
 							</div>
 							<div className="flex items-center gap-2">
@@ -125,11 +126,11 @@ const McpSection: React.FC = () => {
 							<div>
 								<p className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-blue-600">
 									<TerminalIcon className="size-3.5" aria-hidden="true" />
-									Local server
+									Local stdio (optional)
 								</p>
 								<p className="text-xs text-muted-foreground">
-									Or run the stdio server from the repo, for a desktop client on
-									your machine.
+									Prefer a local process? Run the same server from the repo for
+									desktop clients on your machine.
 								</p>
 							</div>
 							<div className="flex items-center gap-2">
@@ -163,7 +164,8 @@ const McpSection: React.FC = () => {
 										Client config
 									</p>
 									<p className="text-xs text-muted-foreground">
-										Paste it into Claude Desktop, Cursor or VS Code.
+										Paste it into Claude Desktop, Cursor, VS Code or any
+										remote-MCP client.
 									</p>
 								</div>
 								<Button
